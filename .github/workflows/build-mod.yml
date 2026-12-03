@@ -20,8 +20,8 @@ jobs:
   tests:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Tests
@@ -33,7 +33,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Mit Python 2.7 kompilieren und packen
         run: |
           docker run --rm --user "$(id -u):$(id -g)" -v "$PWD":/work -w /work \
@@ -41,7 +41,7 @@ jobs:
       - name: Mod-Tests unter Python 2.7
         run: |
           docker run --rm --user "$(id -u):$(id -g)" -v "$PWD":/work -w /work \
-            python:2.7.18-slim python -m unittest tests.test_mod_export -v
+            python:2.7.18-slim python -m unittest -v tests.test_mod_export
       - uses: actions/upload-artifact@v4
         with:
           name: wotmod
