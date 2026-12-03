@@ -186,7 +186,7 @@ Quellen zusammengeführt.
 
 ## Stand der Prüfung
 
-- 81 automatische Tests decken API-Client, Anmeldung, Zusammenführung,
+- 85 automatische Tests decken API-Client, Anmeldung, Zusammenführung,
   CSV-Export, Web-Server, Mod-Export und Paketbau ab
   (`python -m unittest discover -s tests`).
 - Die Oberfläche wurde mit Beispieldaten im Browser durchgeklickt.

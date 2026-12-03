@@ -40,19 +40,64 @@ VEHICLE_FIELDS = (
 )
 
 
+# tanks/stats answers with at most this many vehicles per call.
+STATS_PAGE_LIMIT = 100
+
+
+def fetch_garage_ids(api: WotApi, account_id: int, access_token: str) -> Optional[list]:
+    """Ids of all vehicles in the garage, or None if the API does not tell.
+
+    ``account/info`` lists them in the private field ``garage``. That list is
+    complete; ``tanks/stats`` on its own stops at 100 vehicles.
+    """
+    # First with a field filter to keep the answer small; if the filter hides
+    # the extra field, ask again for the whole record.
+    for fields in ("private.garage", None):
+        data = api.data(
+            "account/info",
+            {
+                "account_id": account_id,
+                "access_token": access_token,
+                "extra": "private.garage",
+                "fields": fields,
+            },
+        )
+        entry = (data or {}).get(str(account_id)) or {}
+        garage = (entry.get("private") or {}).get("garage")
+        if isinstance(garage, list):
+            return [int(tank_id) for tank_id in garage]
+    return None
+
+
+def _stats_call(api: WotApi, account_id: int, access_token: str, extra_params: dict) -> Optional[list]:
+    params = {
+        "account_id": account_id,
+        "access_token": access_token,
+        "extra": "random",
+        "fields": STATS_FIELDS,
+    }
+    params.update(extra_params)
+    return (api.data("tanks/stats", params) or {}).get(str(account_id))
+
+
+def fetch_stats_for(api: WotApi, account_id: int, access_token: str, tank_ids: Iterable[int]) -> dict:
+    """Statistics for the given vehicles, asked for in batches of 100 ids.
+
+    Vehicles that never fought have no statistics and are missing from the result.
+    """
+    result = {}
+    for batch in chunks(tank_ids):
+        for entry in _stats_call(api, account_id, access_token, {"tank_id": batch}) or []:
+            result[int(entry["tank_id"])] = entry
+    return result
+
+
 def fetch_garage_stats(api: WotApi, account_id: int, access_token: str) -> list:
-    """Statistics of every vehicle that is in the garage right now."""
-    data = api.data(
-        "tanks/stats",
-        {
-            "account_id": account_id,
-            "access_token": access_token,
-            "in_garage": 1,
-            "extra": "random",
-            "fields": STATS_FIELDS,
-        },
-    )
-    entries = (data or {}).get(str(account_id))
+    """Fallback without the garage list: statistics filtered by ``in_garage``.
+
+    The API cuts this answer off at 100 vehicles.
+    """
+    entries = _stats_call(api, account_id, access_token, {"in_garage": 1})
     if entries is None:
         # The API answers null for the account when the token does not belong to it.
         raise ApiError("NO_GARAGE_DATA")
@@ -114,7 +159,16 @@ def _vehicle(stats: dict, info: dict) -> dict:
 def fetch_garage(api: WotApi, store: Store, token: dict) -> dict:
     """Fetch the garage, save it as a snapshot and return it."""
     account_id = int(token["account_id"])
-    stats = fetch_garage_stats(api, account_id, token["access_token"])
+    access_token = token["access_token"]
+    garage_ids = fetch_garage_ids(api, account_id, access_token)
+    if garage_ids is not None:
+        by_id = fetch_stats_for(api, account_id, access_token, garage_ids)
+        # Keep every garage vehicle, also those without a single battle.
+        stats = [by_id.get(tank_id) or {"tank_id": tank_id} for tank_id in garage_ids]
+        truncated = False
+    else:
+        stats = fetch_garage_stats(api, account_id, access_token)
+        truncated = len(stats) >= STATS_PAGE_LIMIT
     info = resolve_vehicles(api, store, [entry["tank_id"] for entry in stats])
     snapshot = {
         "schema": SNAPSHOT_SCHEMA,
@@ -123,6 +177,8 @@ def fetch_garage(api: WotApi, store: Store, token: dict) -> dict:
         "language": api.language,
         "fetchedAt": int(time.time()),
         "account": {"id": account_id, "nickname": token.get("nickname")},
+        # True when the garage list was unavailable and the answer may be cut off.
+        "truncated": truncated,
         "vehicles": [_vehicle(entry, info.get(int(entry["tank_id"])) or {}) for entry in stats],
     }
     store.save_api_snapshot(snapshot)

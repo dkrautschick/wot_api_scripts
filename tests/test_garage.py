@@ -3,7 +3,7 @@ import time
 import unittest
 from pathlib import Path
 
-from tests.helpers import ACCOUNT_ID, TOKEN, FakeTransport, error, ok, standard_handler
+from tests.helpers import ACCOUNT_ID, TOKEN, FakeTransport, ok, standard_handler, stats_answer
 from wot_toolset.api import ApiError, WotApi
 from wot_toolset.config import Store
 from wot_toolset.garage import fetch_garage, renew_token, token_from_callback, token_from_manual_entry
@@ -20,12 +20,15 @@ class GarageTest(unittest.TestCase):
         self.token = {"access_token": TOKEN, "account_id": ACCOUNT_ID, "nickname": "Tester",
                       "expires_at": int(time.time()) + 86400, "realm": "eu"}
 
-    def test_fetch_asks_for_garage_only_and_resolves_names(self):
+    def test_fetch_takes_the_garage_list_and_resolves_names(self):
         snapshot = fetch_garage(self.api, self.store, self.token)
+        info_call = self.transport.calls("account/info")[0]["params"]
+        self.assertEqual(info_call["extra"], "private.garage")
+        self.assertEqual(info_call["account_id"], str(ACCOUNT_ID))
         stats_call = self.transport.calls("tanks/stats")[0]["params"]
-        self.assertEqual(stats_call["in_garage"], "1")
-        self.assertEqual(stats_call["account_id"], str(ACCOUNT_ID))
+        self.assertEqual(sorted(stats_call["tank_id"].split(",")), ["52225", "5377", "64001"])
         self.assertEqual(stats_call["extra"], "random")
+        self.assertFalse(snapshot["truncated"])
 
         by_id = {v["tank_id"]: v for v in snapshot["vehicles"]}
         self.assertEqual(sorted(by_id), [5377, 52225, 64001])
@@ -63,19 +66,60 @@ class GarageTest(unittest.TestCase):
         fetch_garage(self.api, self.store, self.token)
         self.assertEqual(len(self.transport.calls("encyclopedia/vehicles")), 2)
 
-    def test_encyclopedia_requests_stay_within_100_ids(self):
-        many = [{"tank_id": i, "all": {}, "random": {}} for i in range(1, 231)]
+    def big_garage_api(self, count, with_garage_list=True, played=None):
+        """An account with ``count`` vehicles; tanks/stats is capped at 100 like the real API."""
+        ids = list(range(1, count + 1))
+        played = set(ids if played is None else played)
+        stats = [{"tank_id": i, "all": {"battles": 5, "wins": 2}, "random": {"battles": 5, "wins": 2}}
+                 for i in ids if i in played]
 
         def handler(method, params):
+            if method == "account/info":
+                record = {"nickname": "Tester"}
+                if with_garage_list and params.get("extra") == "private.garage":
+                    record["private"] = {"garage": ids}
+                return ok({params["account_id"]: record})
             if method == "tanks/stats":
-                return ok({params["account_id"]: many})
+                return ok({params["account_id"]: stats_answer(stats, params)})
             return ok({i: None for i in params["tank_id"].split(",")})
         transport = FakeTransport(handler)
-        api = WotApi("app-1", "eu", "de", transport=transport, sleep=lambda s: None)
+        return WotApi("app-1", "eu", "de", transport=transport, sleep=lambda s: None), transport
+
+    def test_garage_with_more_than_100_vehicles_is_complete(self):
+        api, transport = self.big_garage_api(230)
         snapshot = fetch_garage(api, self.store, self.token)
+        self.assertEqual(sorted(v["tank_id"] for v in snapshot["vehicles"]), list(range(1, 231)))
+        self.assertFalse(snapshot["truncated"])
+        sizes = [len(c["params"]["tank_id"].split(",")) for c in transport.calls("tanks/stats")]
+        self.assertEqual(sizes, [100, 100, 30])
+        self.assertTrue(all(v["stats"]["battles"] == 5 for v in snapshot["vehicles"]))
+
+    def test_vehicles_without_battles_stay_in_the_garage(self):
+        api, _ = self.big_garage_api(4, played=[1, 3])
+        snapshot = fetch_garage(api, self.store, self.token)
+        by_id = {v["tank_id"]: v for v in snapshot["vehicles"]}
+        self.assertEqual(sorted(by_id), [1, 2, 3, 4])
+        self.assertEqual(by_id[1]["stats"]["battles"], 5)
+        self.assertIsNone(by_id[2]["stats"]["battles"])
+
+    def test_without_garage_list_the_cut_off_is_flagged(self):
+        api, transport = self.big_garage_api(230, with_garage_list=False)
+        snapshot = fetch_garage(api, self.store, self.token)
+        self.assertEqual(len(snapshot["vehicles"]), 100)
+        self.assertTrue(snapshot["truncated"])
+        self.assertEqual(transport.calls("tanks/stats")[0]["params"]["in_garage"], "1")
+        # asked twice for the list: with and without the field filter
+        self.assertEqual(len(transport.calls("account/info")), 2)
+
+    def test_small_garage_without_garage_list_is_not_flagged(self):
+        api, _ = self.big_garage_api(12, with_garage_list=False)
+        self.assertFalse(fetch_garage(api, self.store, self.token)["truncated"])
+
+    def test_encyclopedia_requests_stay_within_100_ids(self):
+        api, transport = self.big_garage_api(230)
+        fetch_garage(api, self.store, self.token)
         sizes = [len(c["params"]["tank_id"].split(",")) for c in transport.calls("encyclopedia/vehicles")]
         self.assertEqual(sizes, [100, 100, 30])
-        self.assertEqual(len(snapshot["vehicles"]), 230)
 
     def test_null_garage_means_token_of_another_account(self):
         transport = FakeTransport(lambda m, p: ok({p["account_id"]: None}))

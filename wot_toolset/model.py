@@ -201,6 +201,7 @@ def build_model(api_snapshot: Optional[dict] = None, client_export: Optional[dic
                 "fetchedAt": api_snapshot.get("fetchedAt"),
                 "realm": api_snapshot.get("realm"),
                 "vehicles": len(api_snapshot.get("vehicles") or []),
+                "truncated": bool(api_snapshot.get("truncated")),
             },
             "client": None
             if not client_export

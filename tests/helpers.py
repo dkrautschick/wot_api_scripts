@@ -59,6 +59,14 @@ ACCOUNT_ID = 500123
 TOKEN = "tok-secret-1"
 
 
+def stats_answer(entries: list, params: dict) -> list:
+    """What tanks/stats returns: only the asked-for vehicles, and never more than 100."""
+    if "tank_id" in params:
+        wanted = {int(i) for i in params["tank_id"].split(",")}
+        entries = [entry for entry in entries if entry["tank_id"] in wanted]
+    return entries[:100]
+
+
 def standard_handler(method: str, params: dict) -> dict:
     """A healthy API for account 500123 with three vehicles in the garage."""
     if params.get("application_id") != "app-1":
@@ -66,7 +74,7 @@ def standard_handler(method: str, params: dict) -> dict:
     if method == "tanks/stats":
         if params.get("access_token") not in (TOKEN, "tok-renewed"):
             return error("INVALID_ACCESS_TOKEN", 407)
-        return ok({params["account_id"]: GARAGE_STATS}, count=1)
+        return ok({params["account_id"]: stats_answer(GARAGE_STATS, params)}, count=1)
     if method == "encyclopedia/vehicles":
         ids = [int(i) for i in params["tank_id"].split(",")]
         return ok({str(i): ENCYCLOPEDIA.get(i) for i in ids}, count=len(ids))
@@ -77,5 +85,8 @@ def standard_handler(method: str, params: dict) -> dict:
     if method == "auth/logout":
         return ok(None)
     if method == "account/info":
-        return ok({params["account_id"]: {"nickname": "Tester"}})
+        record = {"nickname": "Tester"}
+        if params.get("extra") == "private.garage" and params.get("access_token") in (TOKEN, "tok-renewed"):
+            record["private"] = {"garage": [entry["tank_id"] for entry in GARAGE_STATS]}
+        return ok({params["account_id"]: record})
     return error("METHOD_NOT_FOUND", 404)

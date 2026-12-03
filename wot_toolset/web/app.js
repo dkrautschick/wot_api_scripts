@@ -478,6 +478,7 @@ function zeichneRahmen() {
 
   const hinweise = [];
   if (state.auth.lastError) hinweise.push(state.auth.lastError);
+  if (api && api.truncated) hinweise.push("Die API hat die Garagenliste nicht geliefert; die Panzerliste aus der API kann bei 100 abgeschnitten sein.");
   if (garage.accountMismatch) hinweise.push("API und Client-Export gehören zu verschiedenen Konten.");
   if (garage.onlyInApi.length) {
     const n = garage.onlyInApi.length;
