@@ -3,6 +3,18 @@
   "databaseID": 500123,
   "name": "Tester"
  },
+ "balances": {
+  "barracksBerths": 60,
+  "bonds": 9100,
+  "credits": 12345678,
+  "equipCoin": 12,
+  "freeXP": 345678,
+  "globalRating": 7890,
+  "gold": 2500,
+  "isPremium": true,
+  "premiumExpiresAt": 1800000000,
+  "vehicleSlots": 180
+ },
  "barracks": [
   {
    "bonusSkills": {},
@@ -45,12 +57,29 @@
   "version": "v.2.4.2.1 #1011"
  },
  "depot": {
+  "blueprints": {
+   "national": {
+    "germany": 12,
+    "ussr": 3
+   },
+   "universal": 42
+  },
   "consumables": [
    {
     "count": 12,
     "intCD": 33,
     "name": "Handfeuerl\u00f6scher",
     "tag": "handExtinguishers"
+   }
+  ],
+  "crewBooks": [
+   {
+    "count": 4,
+    "intCD": 61,
+    "name": "Ausbildungshandbuch (Deutschland)",
+    "nation": "germany",
+    "type": "crewBook",
+    "xp": 100000
    }
   ],
   "directives": [],
@@ -64,18 +93,89 @@
     "name": "Tarnnetz",
     "tag": "camouflageNet"
    }
+  ],
+  "modules": [],
+  "reserves": [
+   {
+    "count": 7,
+    "effectTime": 3600,
+    "effectValue": 50,
+    "id": 5031,
+    "name": "+50 % Erfahrung",
+    "type": "booster_xp"
+   }
+  ],
+  "shells": [
+   {
+    "count": 5,
+    "intCD": 777,
+    "level": null,
+    "name": null,
+    "tag": null
+   },
+   {
+    "count": 120,
+    "intCD": 41,
+    "level": 8,
+    "name": "Pzgr. 39/43",
+    "tag": "_88mm_PzGr_39_43",
+    "type": "ARMOR_PIERCING"
+   }
   ]
  },
+ "dismissed": [
+  {
+   "bonusSkills": {},
+   "currentVehicleSkillsEfficiency": null,
+   "freeXP": 1234,
+   "invID": 77,
+   "isFemale": false,
+   "isInTank": false,
+   "name": "Fritz Lang",
+   "nation": null,
+   "nativeVehicle": {
+    "intCD": 5377,
+    "name": "Tiger I",
+    "shortName": "Tiger I"
+   },
+   "newSkillLastLevel": 0,
+   "newSkillsCount": 0,
+   "rank": "Leutnant",
+   "role": "gunner",
+   "roleLevel": 100,
+   "roleName": "Gunner",
+   "skills": [],
+   "skillsEfficiency": 1.0,
+   "totalXP": 987654,
+   "vehicleInvID": -1
+  }
+ ],
  "errors": [],
- "exportedAt": 1796303958,
+ "exportedAt": 1796309485,
  "mod": {
   "name": "wot_toolset.garage_export",
-  "version": "1.0.0"
+  "version": "1.1.0"
  },
  "schema": 1,
  "source": "client",
  "vehicles": [
   {
+   "condition": {
+    "acceleratedCrewTraining": false,
+    "autoEquip": false,
+    "autoLoad": false,
+    "autoRepair": false,
+    "dailyXPFactor": null,
+    "isAmmoFull": false,
+    "isBroken": false,
+    "isFullyElite": false,
+    "isInBattle": false,
+    "rentLeftTime": null,
+    "repairCost": null,
+    "sellPriceCredits": null,
+    "sellPriceGold": null,
+    "state": null
+   },
    "consumables": {
     "active": 0,
     "installed": [
@@ -189,6 +289,12 @@
      "isDynamic": false
     }
    ],
+   "fieldModifications": {
+    "completion": null,
+    "exists": false,
+    "receivedSteps": 0,
+    "totalSteps": 0
+   },
    "intCD": 3649,
    "invID": 3,
    "isCrewFull": false,
@@ -241,11 +347,34 @@
    "shortName": "Bat.-Ch\u00e2tillon 155 58",
    "stats": {
     "avgDamage": 1234.5,
+    "avgDamageBlocked": null,
+    "avgDamageReceived": null,
+    "avgFrags": null,
     "avgXP": 678.9,
     "battles": 200,
+    "capturePoints": null,
+    "damageAssistedRadio": null,
+    "damageAssistedTrack": null,
+    "damageBlockedByArmor": null,
+    "damageDealt": 246900,
+    "damageReceived": null,
+    "draws": null,
+    "droppedCapturePoints": null,
+    "frags": null,
+    "hits": null,
+    "hitsEfficiency": null,
+    "losses": 85,
     "markOfMastery": null,
     "marksOnGun": null,
-    "wins": 110
+    "maxDamage": 4321,
+    "maxFrags": null,
+    "maxXP": null,
+    "shots": null,
+    "spotted": null,
+    "survivalEfficiency": null,
+    "survived": 70,
+    "wins": 110,
+    "xp": null
    },
    "tag": "france:F16_Bat_Chatillon155_58",
    "tier": 10,
@@ -253,6 +382,22 @@
    "xp": 0
   },
   {
+   "condition": {
+    "acceleratedCrewTraining": true,
+    "autoEquip": false,
+    "autoLoad": true,
+    "autoRepair": true,
+    "dailyXPFactor": 2,
+    "isAmmoFull": true,
+    "isBroken": false,
+    "isFullyElite": true,
+    "isInBattle": false,
+    "rentLeftTime": null,
+    "repairCost": 0,
+    "sellPriceCredits": 695000,
+    "sellPriceGold": 0,
+    "state": "undamaged"
+   },
    "consumables": {
     "active": 0,
     "installed": [
@@ -522,6 +667,12 @@
      "isDynamic": false
     }
    ],
+   "fieldModifications": {
+    "completion": "partial",
+    "exists": true,
+    "receivedSteps": 3,
+    "totalSteps": 8
+   },
    "intCD": 7169,
    "invID": 7,
    "isCrewFull": false,
@@ -604,11 +755,34 @@
    "shortName": "IS-7",
    "stats": {
     "avgDamage": 1234.5,
+    "avgDamageBlocked": null,
+    "avgDamageReceived": null,
+    "avgFrags": null,
     "avgXP": 678.9,
     "battles": 200,
+    "capturePoints": null,
+    "damageAssistedRadio": null,
+    "damageAssistedTrack": null,
+    "damageBlockedByArmor": null,
+    "damageDealt": 246900,
+    "damageReceived": null,
+    "draws": null,
+    "droppedCapturePoints": null,
+    "frags": null,
+    "hits": null,
+    "hitsEfficiency": null,
+    "losses": 85,
     "markOfMastery": null,
     "marksOnGun": null,
-    "wins": 110
+    "maxDamage": 4321,
+    "maxFrags": null,
+    "maxXP": null,
+    "shots": null,
+    "spotted": null,
+    "survivalEfficiency": null,
+    "survived": 70,
+    "wins": 110,
+    "xp": null
    },
    "tag": "ussr:R45_IS-7",
    "tier": 10,
@@ -616,6 +790,22 @@
    "xp": 4200
   },
   {
+   "condition": {
+    "acceleratedCrewTraining": true,
+    "autoEquip": false,
+    "autoLoad": true,
+    "autoRepair": true,
+    "dailyXPFactor": 2,
+    "isAmmoFull": true,
+    "isBroken": false,
+    "isFullyElite": true,
+    "isInBattle": false,
+    "rentLeftTime": null,
+    "repairCost": 0,
+    "sellPriceCredits": 695000,
+    "sellPriceGold": 0,
+    "state": "undamaged"
+   },
    "consumables": {
     "active": 0,
     "installed": [
@@ -885,6 +1075,12 @@
      "isDynamic": false
     }
    ],
+   "fieldModifications": {
+    "completion": "partial",
+    "exists": true,
+    "receivedSteps": 3,
+    "totalSteps": 8
+   },
    "intCD": 11537,
    "invID": 7,
    "isCrewFull": false,
@@ -967,11 +1163,34 @@
    "shortName": "Ferdinand",
    "stats": {
     "avgDamage": 1234.5,
+    "avgDamageBlocked": null,
+    "avgDamageReceived": null,
+    "avgFrags": null,
     "avgXP": 678.9,
     "battles": 200,
+    "capturePoints": null,
+    "damageAssistedRadio": null,
+    "damageAssistedTrack": null,
+    "damageBlockedByArmor": null,
+    "damageDealt": 246900,
+    "damageReceived": null,
+    "draws": null,
+    "droppedCapturePoints": null,
+    "frags": null,
+    "hits": null,
+    "hitsEfficiency": null,
+    "losses": 85,
     "markOfMastery": null,
     "marksOnGun": null,
-    "wins": 110
+    "maxDamage": 4321,
+    "maxFrags": null,
+    "maxXP": null,
+    "shots": null,
+    "spotted": null,
+    "survivalEfficiency": null,
+    "survived": 70,
+    "wins": 110,
+    "xp": null
    },
    "tag": "germany:G37_Ferdinand",
    "tier": 8,
@@ -979,6 +1198,22 @@
    "xp": 4200
   },
   {
+   "condition": {
+    "acceleratedCrewTraining": true,
+    "autoEquip": false,
+    "autoLoad": true,
+    "autoRepair": true,
+    "dailyXPFactor": 2,
+    "isAmmoFull": true,
+    "isBroken": false,
+    "isFullyElite": true,
+    "isInBattle": false,
+    "rentLeftTime": null,
+    "repairCost": 0,
+    "sellPriceCredits": 695000,
+    "sellPriceGold": 0,
+    "state": "undamaged"
+   },
    "consumables": {
     "active": 0,
     "installed": [
@@ -1248,6 +1483,12 @@
      "isDynamic": false
     }
    ],
+   "fieldModifications": {
+    "completion": "partial",
+    "exists": true,
+    "receivedSteps": 3,
+    "totalSteps": 8
+   },
    "intCD": 52225,
    "invID": 7,
    "isCrewFull": false,
@@ -1330,11 +1571,34 @@
    "shortName": "L\u00f6we",
    "stats": {
     "avgDamage": 1234.5,
+    "avgDamageBlocked": null,
+    "avgDamageReceived": null,
+    "avgFrags": null,
     "avgXP": 678.9,
     "battles": 200,
+    "capturePoints": null,
+    "damageAssistedRadio": null,
+    "damageAssistedTrack": null,
+    "damageBlockedByArmor": null,
+    "damageDealt": 246900,
+    "damageReceived": null,
+    "draws": null,
+    "droppedCapturePoints": null,
+    "frags": null,
+    "hits": null,
+    "hitsEfficiency": null,
+    "losses": 85,
     "markOfMastery": null,
     "marksOnGun": null,
-    "wins": 110
+    "maxDamage": 4321,
+    "maxFrags": null,
+    "maxXP": null,
+    "shots": null,
+    "spotted": null,
+    "survivalEfficiency": null,
+    "survived": 70,
+    "wins": 110,
+    "xp": null
    },
    "tag": "germany:G51_Lowe",
    "tier": 8,
@@ -1342,6 +1606,22 @@
    "xp": 4200
   },
   {
+   "condition": {
+    "acceleratedCrewTraining": true,
+    "autoEquip": false,
+    "autoLoad": true,
+    "autoRepair": true,
+    "dailyXPFactor": 2,
+    "isAmmoFull": true,
+    "isBroken": false,
+    "isFullyElite": true,
+    "isInBattle": false,
+    "rentLeftTime": null,
+    "repairCost": 0,
+    "sellPriceCredits": 695000,
+    "sellPriceGold": 0,
+    "state": "undamaged"
+   },
    "consumables": {
     "active": 0,
     "installed": [
@@ -1611,6 +1891,12 @@
      "isDynamic": false
     }
    ],
+   "fieldModifications": {
+    "completion": "partial",
+    "exists": true,
+    "receivedSteps": 3,
+    "totalSteps": 8
+   },
    "intCD": 5377,
    "invID": 7,
    "isCrewFull": false,
@@ -1693,11 +1979,34 @@
    "shortName": "Tiger I",
    "stats": {
     "avgDamage": 1234.5,
+    "avgDamageBlocked": null,
+    "avgDamageReceived": null,
+    "avgFrags": null,
     "avgXP": 678.9,
     "battles": 200,
+    "capturePoints": null,
+    "damageAssistedRadio": null,
+    "damageAssistedTrack": null,
+    "damageBlockedByArmor": null,
+    "damageDealt": 246900,
+    "damageReceived": null,
+    "draws": null,
+    "droppedCapturePoints": null,
+    "frags": null,
+    "hits": null,
+    "hitsEfficiency": null,
+    "losses": 85,
     "markOfMastery": null,
     "marksOnGun": null,
-    "wins": 110
+    "maxDamage": 4321,
+    "maxFrags": null,
+    "maxXP": null,
+    "shots": null,
+    "spotted": null,
+    "survivalEfficiency": null,
+    "survived": 70,
+    "wins": 110,
+    "xp": null
    },
    "tag": "germany:G04_PzVI_Tiger_I",
    "tier": 7,
@@ -1705,6 +2014,22 @@
    "xp": 4200
   },
   {
+   "condition": {
+    "acceleratedCrewTraining": false,
+    "autoEquip": false,
+    "autoLoad": false,
+    "autoRepair": false,
+    "dailyXPFactor": null,
+    "isAmmoFull": false,
+    "isBroken": false,
+    "isFullyElite": false,
+    "isInBattle": false,
+    "rentLeftTime": null,
+    "repairCost": null,
+    "sellPriceCredits": null,
+    "sellPriceGold": null,
+    "state": null
+   },
    "consumables": {
     "active": 0,
     "installed": [
@@ -1818,6 +2143,12 @@
      "isDynamic": false
     }
    ],
+   "fieldModifications": {
+    "completion": null,
+    "exists": false,
+    "receivedSteps": 0,
+    "totalSteps": 0
+   },
    "intCD": 2849,
    "invID": 3,
    "isCrewFull": false,
@@ -1870,11 +2201,34 @@
    "shortName": "M24 Chaffee",
    "stats": {
     "avgDamage": 1234.5,
+    "avgDamageBlocked": null,
+    "avgDamageReceived": null,
+    "avgFrags": null,
     "avgXP": 678.9,
     "battles": 200,
+    "capturePoints": null,
+    "damageAssistedRadio": null,
+    "damageAssistedTrack": null,
+    "damageBlockedByArmor": null,
+    "damageDealt": 246900,
+    "damageReceived": null,
+    "draws": null,
+    "droppedCapturePoints": null,
+    "frags": null,
+    "hits": null,
+    "hitsEfficiency": null,
+    "losses": 85,
     "markOfMastery": null,
     "marksOnGun": null,
-    "wins": 110
+    "maxDamage": 4321,
+    "maxFrags": null,
+    "maxXP": null,
+    "shots": null,
+    "spotted": null,
+    "survivalEfficiency": null,
+    "survived": 70,
+    "wins": 110,
+    "xp": null
    },
    "tag": "usa:A34_M24_Chaffee",
    "tier": 5,
@@ -1882,6 +2236,22 @@
    "xp": 0
   },
   {
+   "condition": {
+    "acceleratedCrewTraining": false,
+    "autoEquip": false,
+    "autoLoad": false,
+    "autoRepair": false,
+    "dailyXPFactor": null,
+    "isAmmoFull": false,
+    "isBroken": false,
+    "isFullyElite": false,
+    "isInBattle": false,
+    "rentLeftTime": null,
+    "repairCost": null,
+    "sellPriceCredits": null,
+    "sellPriceGold": null,
+    "state": null
+   },
    "consumables": {
     "active": 0,
     "installed": [
@@ -1995,6 +2365,12 @@
      "isDynamic": false
     }
    ],
+   "fieldModifications": {
+    "completion": null,
+    "exists": false,
+    "receivedSteps": 0,
+    "totalSteps": 0
+   },
    "intCD": 1,
    "invID": 3,
    "isCrewFull": false,
@@ -2047,11 +2423,34 @@
    "shortName": "T-34",
    "stats": {
     "avgDamage": 1234.5,
+    "avgDamageBlocked": null,
+    "avgDamageReceived": null,
+    "avgFrags": null,
     "avgXP": 678.9,
     "battles": 200,
+    "capturePoints": null,
+    "damageAssistedRadio": null,
+    "damageAssistedTrack": null,
+    "damageBlockedByArmor": null,
+    "damageDealt": 246900,
+    "damageReceived": null,
+    "draws": null,
+    "droppedCapturePoints": null,
+    "frags": null,
+    "hits": null,
+    "hitsEfficiency": null,
+    "losses": 85,
     "markOfMastery": null,
     "marksOnGun": null,
-    "wins": 110
+    "maxDamage": 4321,
+    "maxFrags": null,
+    "maxXP": null,
+    "shots": null,
+    "spotted": null,
+    "survivalEfficiency": null,
+    "survived": 70,
+    "wins": 110,
+    "xp": null
    },
    "tag": "ussr:R04_T-34",
    "tier": 5,

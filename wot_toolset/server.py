@@ -24,6 +24,7 @@ from . import __version__, export
 from .api import ApiError, WotApi
 from .client_export import ClientExportError, candidate_dirs, find_export, load_export
 from .config import LANGUAGES, REALMS, Store
+from .datasets import build_datasets, select
 from .garage import fetch_garage, renew_token, token_from_callback, token_from_manual_entry
 from .model import build_model
 
@@ -126,11 +127,25 @@ class App:
             },
         }
 
-    def garage(self) -> dict:
+    def _sources(self) -> Tuple[Optional[dict], Optional[dict]]:
         realm, account_id = self._known_account()
         snapshot = self.store.load_api_snapshot(realm, account_id) if account_id else None
         document, _ = self._client_export()
-        return build_model(snapshot, document)
+        return snapshot, document
+
+    def garage(self) -> dict:
+        return build_model(*self._sources())
+
+    def datasets(self) -> list:
+        """All tables of the "Daten" view."""
+        snapshot, document = self._sources()
+        return build_datasets(build_model(snapshot, document), snapshot, document)
+
+    def dataset(self, dataset_id: str) -> dict:
+        for dataset in self.datasets():
+            if dataset["id"] == dataset_id:
+                return dataset
+        raise KeyError(dataset_id)
 
     # -- write ------------------------------------------------------------
     def save_settings(self, changes: dict) -> dict:
@@ -193,6 +208,20 @@ class App:
         return self.state()
 
     # -- exports ----------------------------------------------------------
+    def export_tables(self, name: str, query: str = "", columns: Optional[list] = None) -> Tuple[bytes, str]:
+        """``daten.xlsx``, ``daten.zip``, ``daten.json`` or ``<table id>.csv``."""
+        if name == "daten.xlsx":
+            return (export.datasets_xlsx(self.datasets()),
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+        if name == "daten.zip":
+            return export.datasets_zip(self.datasets()), "application/zip"
+        if name == "daten.json":
+            return export.datasets_json(self.datasets()), "application/json; charset=utf-8"
+        if name.endswith(".csv"):
+            dataset = select(self.dataset(name[: -len(".csv")]), query, columns)
+            return export.dataset_csv(dataset), "text/csv; charset=utf-8"
+        raise KeyError(name)
+
     def export_file(self, name: str) -> Tuple[bytes, str]:
         model = self.garage()
         if name == "panzer.csv":
@@ -268,6 +297,19 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(200, self.app.state())
             elif path == "/api/garage":
                 self._json(200, self.app.garage())
+            elif path == "/api/datasets":
+                self._json(200, [
+                    {key: value for key, value in dataset.items() if key != "rows"} | {"rowCount": len(dataset["rows"])}
+                    for dataset in self.app.datasets()
+                ])
+            elif path.startswith("/api/datasets/"):
+                self._json(200, self.app.dataset(urllib.parse.unquote(path[len("/api/datasets/"):])))
+            elif path.startswith("/export/daten/") or path in ("/export/daten.xlsx", "/export/daten.zip", "/export/daten.json"):
+                name = urllib.parse.unquote(path.rsplit("/", 1)[1])
+                params = urllib.parse.parse_qs(url.query)
+                columns = [c for c in (params.get("cols") or [""])[0].split(",") if c]
+                body, content_type = self.app.export_tables(name, (params.get("q") or [""])[0], columns or None)
+                self._send(200, body, content_type, {"Content-Disposition": 'attachment; filename="%s"' % name})
             elif path.startswith("/export/"):
                 name = path[len("/export/"):]
                 body, content_type = self.app.export_file(name)

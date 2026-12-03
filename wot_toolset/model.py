@@ -110,6 +110,8 @@ def _apply_client(vehicle: dict, entry: dict) -> dict:
     vehicle["directives"] = _layout(entry.get("directives"))
     vehicle["shells"] = _layout(entry.get("shells"))
     vehicle["crew"] = entry.get("crew") or []
+    vehicle["fieldModifications"] = entry.get("fieldModifications") or {}
+    vehicle["condition"] = entry.get("condition") or {}
 
     client_stats = _client_stats(entry.get("stats"))
     if client_stats:
@@ -202,6 +204,7 @@ def build_model(api_snapshot: Optional[dict] = None, client_export: Optional[dic
                 "realm": api_snapshot.get("realm"),
                 "vehicles": len(api_snapshot.get("vehicles") or []),
                 "truncated": bool(api_snapshot.get("truncated")),
+                "errors": api_snapshot.get("errors") or [],
             },
             "client": None
             if not client_export

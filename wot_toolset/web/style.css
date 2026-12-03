@@ -216,6 +216,53 @@ td.stufe { font-weight: 700; font-size: 1.0625rem; }
 .balken i { position: absolute; inset: 0 auto 0 0; background: var(--feld); }
 .balken.voll i { background: var(--signal); }
 
+/* Daten --------------------------------------------------------------- */
+.daten { display: flex; gap: 1rem; align-items: flex-start; }
+.tabellenliste { flex: none; width: 17rem; background: var(--flaeche); border: 1px solid var(--linie); }
+.tabellenliste ul { list-style: none; margin: 0; padding: 0; }
+.tabellenliste li button {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--linie);
+  border-radius: 0;
+  background: transparent;
+  padding: 0.5rem 0.8rem;
+}
+.tabellenliste li button:hover { background: #eceee9; color: var(--tinte); }
+.tabellenliste li button[aria-current="true"] { background: #fbf3cf; box-shadow: inset 6px 0 0 var(--signal); font-weight: 600; }
+.tabellenliste li button span:last-child { color: var(--leise); font-weight: 400; }
+.gesamtexport { display: grid; gap: 0.35rem; padding: 0.8rem; font-size: 0.9375rem; }
+.tabellenbereich { flex: 1; min-width: 0; }
+.tabellenbereich h2 { font-size: 1.375rem; }
+.tabellenbereich .hinweis { margin: 0.2rem 0 0.8rem; }
+.spaltenwahl { margin: 0; position: relative; padding-bottom: 0.35rem; }
+.spaltenwahl summary { margin: 0; }
+.spalten {
+  position: absolute;
+  z-index: 2;
+  top: 100%;
+  left: 0;
+  width: 34rem;
+  max-width: 80vw;
+  max-height: 22rem;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.15rem 1rem;
+  padding: 0.8rem;
+  background: var(--flaeche);
+  border: 1px solid var(--tinte);
+}
+.spalten label { display: flex; gap: 0.4rem; align-items: center; color: var(--tinte); font-size: 0.9375rem; }
+.spalten .alle { grid-column: 1 / -1; display: flex; gap: 0.5rem; margin-bottom: 0.4rem; }
+.spalten .alle button { padding: 0.15rem 0.6rem; font-size: 0.875rem; }
+#datentabelle td { white-space: nowrap; max-width: 28rem; overflow: hidden; text-overflow: ellipsis; }
+#datentabelle th { cursor: pointer; }
+
 /* Depot --------------------------------------------------------------- */
 .depot { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1rem; }
 .depot section { background: var(--flaeche); border: 1px solid var(--linie); padding: 1rem 1.1rem; }
@@ -234,6 +281,8 @@ details { margin-top: 1rem; }
 summary { cursor: pointer; margin-bottom: 0.6rem; }
 
 @media (max-width: 70rem) {
+  .daten { flex-direction: column; }
+  .tabellenliste { width: 100%; }
   .geteilt { flex-direction: column; }
   .detail { width: 100%; position: static; max-height: none; }
 }

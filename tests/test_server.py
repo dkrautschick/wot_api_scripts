@@ -221,6 +221,45 @@ class ServerTest(unittest.TestCase):
         self.assertIsNone(self.store.load_token())
         self.assertEqual(len(self.transport.calls("auth/logout")), 1)
 
+    # -- tables of the data view ------------------------------------------
+    def test_tables_list_and_single_table(self):
+        self.login()
+        self.write_client_export()
+        self.post("/api/refresh")
+        tables = self.get_json("/api/datasets")
+        ids = [t["id"] for t in tables]
+        self.assertIn("panzer", ids)
+        self.assertIn("vorteile", ids)
+        self.assertTrue(all("rows" not in t and t["rowCount"] > 0 for t in tables))
+        panzer = self.get_json("/api/datasets/panzer")
+        self.assertEqual(len(panzer["rows"]), 4)
+        self.assertEqual(self.request("/api/datasets/gibtsnicht")[0], 404)
+        self.assertNotIn(TOKEN.encode(), self.request("/api/datasets/konto")[2])
+
+    def test_table_csv_respects_search_and_column_choice(self):
+        self.write_client_export()
+        status, headers, body = self.request("/export/daten/panzer.csv?q=tiger&cols=vehicle,tier")
+        self.assertEqual(status, 200)
+        self.assertIn('filename="panzer.csv"', headers["Content-Disposition"])
+        self.assertEqual(body.decode("utf-8-sig").strip().splitlines(), ["Panzer;Stufe", "Tiger I;7"])
+        self.assertEqual(self.request("/export/daten/unbekannt.csv")[0], 404)
+
+    def test_all_tables_download_as_workbook_zip_and_json(self):
+        import io
+        import zipfile
+        self.write_client_export()
+        status, headers, body = self.request("/export/daten.xlsx")
+        self.assertEqual(status, 200)
+        self.assertIn("spreadsheetml", headers["Content-Type"])
+        with zipfile.ZipFile(io.BytesIO(body)) as archive:
+            self.assertIn("xl/workbook.xml", archive.namelist())
+        with zipfile.ZipFile(io.BytesIO(self.request("/export/daten.zip")[2])) as archive:
+            self.assertIn("besatzung.csv", archive.namelist())
+        self.assertTrue(json.loads(self.request("/export/daten.json")[2].decode("utf-8")))
+
+    def test_no_tables_without_data(self):
+        self.assertEqual(self.get_json("/api/datasets"), [])
+
     # -- exports ----------------------------------------------------------
     def test_exports_download(self):
         self.write_client_export()

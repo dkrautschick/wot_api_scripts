@@ -8,8 +8,10 @@ whenever the client finishes syncing its inventory:
     * every vehicle in the garage with modules, equipment (all loadouts),
       consumables, directives, ammunition and per-vehicle statistics
     * the crew of every vehicle with perks and their training level
-    * crew members in the barracks
-    * unmounted equipment, consumables and directives in the depot
+    * crew members in the barracks and recently dismissed ones
+    * the depot: equipment, consumables, directives, ammunition, modules,
+      crew books, personal reserves and blueprint fragments
+    * account balances (credits, gold, bonds, free experience, premium)
 
 The mod only READS data the client already has and writes one local file.
 It does not send anything anywhere and it does not touch battle code.
@@ -28,7 +30,7 @@ import time
 import traceback
 
 MOD_NAME = 'wot_toolset.garage_export'
-MOD_VERSION = '1.0.0'
+MOD_VERSION = '1.1.0'
 SCHEMA_VERSION = 1
 
 OUTPUT_DIR_NAME = 'wot_toolset'
@@ -323,6 +325,45 @@ def dump_module(module):
     }
 
 
+# Getters of the client's random-battle statistics block -> key in the export.
+STAT_GETTERS = (
+    ('battles', 'getBattlesCount'),
+    ('wins', 'getWinsCount'),
+    ('losses', 'getLossesCount'),
+    ('draws', 'getDrawsCount'),
+    ('survived', 'getSurvivedBattlesCount'),
+    ('xp', 'getXP'),
+    ('frags', 'getFragsCount'),
+    ('shots', 'getShotsCount'),
+    ('hits', 'getHitsCount'),
+    ('spotted', 'getSpottedEnemiesCount'),
+    ('damageDealt', 'getDamageDealt'),
+    ('damageReceived', 'getDamageReceived'),
+    ('capturePoints', 'getCapturePoints'),
+    ('droppedCapturePoints', 'getDroppedCapturePoints'),
+    ('damageAssistedTrack', 'getDamageAssistedTrack'),
+    ('damageAssistedRadio', 'getDamageAssistedRadio'),
+    ('damageBlockedByArmor', 'getDamageBlockedByArmor'),
+    ('avgDamage', 'getAvgDamage'),
+    ('avgXP', 'getAvgXP'),
+    ('avgFrags', 'getAvgFrags'),
+    ('avgDamageReceived', 'getAvgDamageReceived'),
+    ('avgDamageBlocked', 'getAvgDamageBlocked'),
+    ('hitsEfficiency', 'getHitsEfficiency'),
+    ('survivalEfficiency', 'getSurvivalEfficiency'),
+    ('maxXP', 'getMaxXp'),
+    ('maxFrags', 'getMaxFrags'),
+    ('maxDamage', 'getMaxDamage'),
+)
+
+
+def _stat(value):
+    """Counts stay whole numbers, averages and rates keep their fraction."""
+    if isinstance(value, float):
+        return value
+    return _num(value)
+
+
 def dump_stats(items, vehicle):
     """Random battle statistics of one vehicle from the local dossier cache."""
     int_cd = _get(vehicle, 'intCD')
@@ -331,14 +372,9 @@ def dump_stats(items, vehicle):
         return None
     random_stats = _call(dossier, 'getRandomStats')
     total_stats = _call(dossier, 'getTotalStats')
-    stats = {
-        'battles': _num(_call(random_stats, 'getBattlesCount')),
-        'wins': _num(_call(random_stats, 'getWinsCount')),
-        'avgDamage': _call(random_stats, 'getAvgDamage'),
-        'avgXP': _call(random_stats, 'getAvgXP'),
-        'markOfMastery': None,
-        'marksOnGun': None,
-    }
+    stats = {'markOfMastery': None, 'marksOnGun': None}
+    for key, getter in STAT_GETTERS:
+        stats[key] = _stat(_call(random_stats, getter))
     try:
         from dossiers2.ui.achievements import MARK_OF_MASTERY_RECORD, MARK_ON_GUN_RECORD
         stats['markOfMastery'] = _num(_call(_call(total_stats, 'getAchievement', MARK_OF_MASTERY_RECORD), 'getValue'))
@@ -346,6 +382,52 @@ def dump_stats(items, vehicle):
     except Exception:
         pass
     return stats
+
+
+def dump_post_progression(vehicle):
+    """Field modifications: whether the vehicle has them and how far they are."""
+    progression = _get(vehicle, 'postProgression')
+    if progression is None or not _call(progression, 'isExists'):
+        return {'exists': False, 'completion': None, 'receivedSteps': 0, 'totalSteps': 0}
+    received = total = 0
+    try:
+        for step in progression.iterUnorderedSteps():
+            total += 1
+            if _call(step, 'isReceived'):
+                received += 1
+    except Exception:
+        pass
+    completion = _call(progression, 'getCompletion')
+    return {
+        'exists': True,
+        'completion': _text(_get(completion, 'value', completion)),
+        'receivedSteps': received,
+        'totalSteps': total,
+    }
+
+
+def dump_vehicle_state(vehicle):
+    """Settings and condition of a vehicle that are not part of its loadout."""
+    state = _call(vehicle, 'getState')
+    if isinstance(state, (tuple, list)):
+        state = state[0] if state else None
+    sell_price = _get(vehicle, 'sellPrices.itemPrice.price')
+    return {
+        'state': _text(state),
+        'isInBattle': bool(_get(vehicle, 'isInBattle', False)),
+        'isBroken': bool(_get(vehicle, 'isBroken', False)),
+        'isAmmoFull': bool(_get(vehicle, 'isAmmoFull', False)),
+        'isFullyElite': bool(_get(vehicle, 'isFullyElite', False)),
+        'acceleratedCrewTraining': bool(_get(vehicle, 'isXPToTman', False)),
+        'autoRepair': bool(_get(vehicle, 'isAutoRepair', False)),
+        'autoLoad': bool(_get(vehicle, 'isAutoLoad', False)),
+        'autoEquip': bool(_get(vehicle, 'isAutoEquip', False)),
+        'repairCost': _num(_get(vehicle, 'repairCost')),
+        'dailyXPFactor': _num(_get(vehicle, 'dailyXPFactor')),
+        'rentLeftTime': _num(_get(vehicle, 'rentLeftTime')) if _get(vehicle, 'isRented', False) else None,
+        'sellPriceCredits': _num(_get(sell_price, 'credits')),
+        'sellPriceGold': _num(_get(sell_price, 'gold')),
+    }
 
 
 def dump_vehicle(vehicle, items=None):
@@ -380,6 +462,8 @@ def dump_vehicle(vehicle, items=None):
         'shells': dump_layouts(_get(vehicle, 'shells'), dump_shell),
         'crew': dump_crew(vehicle),
         'stats': dump_stats(items, vehicle) if items is not None else None,
+        'fieldModifications': dump_post_progression(vehicle),
+        'condition': dump_vehicle_state(vehicle),
     }
     return data
 
@@ -404,6 +488,100 @@ def dump_depot_items(collection):
         result.append(entry)
     result.sort(key=lambda e: e.get('name') or u'')
     return result
+
+
+def dump_inventory_counts(items, type_id, dumper=None):
+    """Depot stock of a simple item type (shells, modules), read from the
+    inventory itself so that only owned items are turned into objects."""
+    result = []
+    counts = _call(_get(items, 'inventory'), 'getItems', type_id)
+    if not isinstance(counts, dict):
+        return result
+    for int_cd, count in counts.items():
+        count = _num(count) or 0
+        if count <= 0:
+            continue
+        item = _call(items, 'getItemByCD', int_cd)
+        entry = (dumper or dump_artefact)(item) if item is not None else None
+        if entry is None:
+            entry = {'intCD': _num(int_cd), 'tag': None, 'name': None}
+        entry['count'] = count
+        entry['level'] = _num(_get(item, 'level'))
+        result.append(entry)
+    result.sort(key=lambda e: e.get('name') or u'')
+    return result
+
+
+def dump_crew_books(collection):
+    result = []
+    try:
+        values = list(collection.values())
+    except Exception:
+        return result
+    for book in values:
+        count = _num(_call(book, 'getFreeCount')) or 0
+        if count <= 0:
+            continue
+        result.append({
+            'intCD': _num(_get(book, 'intCD')),
+            'name': _text(_get(book, 'userName')),
+            'type': _text(_call(book, 'getBookType')),
+            'nation': _text(_call(book, 'getNation')),
+            'xp': _num(_call(book, 'getXP')),
+            'count': count,
+        })
+    result.sort(key=lambda e: e.get('name') or u'')
+    return result
+
+
+def dump_reserves(boosters):
+    """Personal reserves on the account."""
+    result = []
+    try:
+        values = list(boosters.values())
+    except Exception:
+        return result
+    for booster in values:
+        count = _num(_get(booster, 'count', 0)) or 0
+        if count <= 0:
+            continue
+        result.append({
+            'id': _num(_get(booster, 'boosterID')),
+            'name': _text(_get(booster, 'userName')),
+            'type': _text(_call(booster, 'getTypeAsString')),
+            'effectValue': _num(_get(booster, 'effectValue')),
+            'effectTime': _num(_get(booster, 'effectTime')),
+            'count': count,
+        })
+    result.sort(key=lambda e: e.get('name') or u'')
+    return result
+
+
+def dump_blueprints(blueprints):
+    national = {}
+    data = _call(blueprints, 'getAllNationalFragmentsData') or {}
+    try:
+        for nation_id, count in data.items():
+            national[_nation_name(nation_id) or _text(nation_id)] = _num(count)
+    except Exception:
+        pass
+    return {'universal': _num(_call(blueprints, 'getIntelligenceCount')), 'national': national}
+
+
+def dump_balances(stats):
+    """Currencies and account-wide numbers from the client's stats requester."""
+    return {
+        'credits': _num(_get(stats, 'credits')),
+        'gold': _num(_get(stats, 'gold')),
+        'bonds': _num(_get(stats, 'crystal')),
+        'freeXP': _num(_get(stats, 'freeXP')),
+        'equipCoin': _num(_get(stats, 'equipCoin')),
+        'isPremium': bool(_get(stats, 'isPremium', False)),
+        'premiumExpiresAt': _num(_get(stats, 'activePremiumExpiryTime')),
+        'vehicleSlots': _num(_get(stats, 'vehicleSlots')),
+        'barracksBerths': _num(_get(stats, 'tankmenBerthsCount')),
+        'globalRating': _num(_get(stats, 'globalRating')),
+    }
 
 
 def build_export(vehicles, barracks=(), depot=None, items=None, meta=None):
@@ -557,7 +735,40 @@ def _collect():
             _log_exception()
             depot[key] = []
 
-    return build_export(vehicles, barracks, depot, items, _client_meta())
+    for key, type_ids in (('shells', (GUI_ITEM_TYPE.SHELL,)),
+                          ('modules', (GUI_ITEM_TYPE.GUN, GUI_ITEM_TYPE.TURRET, GUI_ITEM_TYPE.ENGINE,
+                                       GUI_ITEM_TYPE.CHASSIS, GUI_ITEM_TYPE.RADIO))):
+        depot[key] = []
+        for type_id in type_ids:
+            try:
+                dumper = dump_shell if key == 'shells' else dump_artefact
+                depot[key].extend(dump_inventory_counts(items, type_id, dumper))
+            except Exception:
+                _log_exception()
+    try:
+        depot['crewBooks'] = dump_crew_books(
+            items.getItems(GUI_ITEM_TYPE.CREW_BOOKS, REQ_CRITERIA.CREW_ITEM.IN_ACCOUNT, onlyWithPrices=False))
+    except Exception:
+        _log_exception()
+        depot['crewBooks'] = []
+    try:
+        from skeletons.gui.goodies import IGoodiesCache
+        from helpers import dependency
+        goodies = dependency.instance(IGoodiesCache)
+        depot['reserves'] = dump_reserves(goodies.getBoosters(REQ_CRITERIA.BOOSTER.IN_ACCOUNT))
+    except Exception:
+        _log_exception()
+        depot['reserves'] = []
+    depot['blueprints'] = dump_blueprints(_get(items, 'blueprints'))
+
+    meta = _client_meta()
+    meta['balances'] = dump_balances(_get(items, 'stats'))
+    try:
+        meta['dismissed'] = [dump_tankman(t) for t in items.getDismissedTankmen().values()]
+    except Exception:
+        _log_exception()
+        meta['dismissed'] = []
+    return build_export(vehicles, barracks, depot, items, meta)
 
 
 def _in_hangar():

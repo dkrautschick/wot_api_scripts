@@ -37,8 +37,43 @@ python -m wot_toolset
 ```
 
 Das startet die Oberfläche auf `http://127.0.0.1:8765` und öffnet sie im
-Browser. Die Oberfläche hat vier Ansichten: Panzer, Besatzung, Depot und
-Einstellungen.
+Browser. Die Oberfläche hat fünf Ansichten: Panzer, Besatzung, Depot, Daten
+und Einstellungen.
+
+### Ansicht „Daten“
+
+Die Ansicht „Daten“ zeigt alles, was das Toolset kennt, als flache Tabellen.
+Jede Tabelle lässt sich durchsuchen, sortieren und auf einzelne Spalten
+einschränken.
+
+| Tabelle | Inhalt | Quelle |
+| --- | --- | --- |
+| Panzer | eine Zeile je Panzer mit den wichtigsten Angaben | beide |
+| Statistik je Gefechtsart | je Panzer und Gefechtsart alle Werte der API | API |
+| Statistik aus dem Client | Zufallsgefechte je Panzer, ausführlich | Client |
+| Ausrüstung, Verbrauchsmaterial und Direktiven | eine Zeile je Platz und Belegung | Client |
+| Munition, Eingebaute Module | eine Zeile je Granatensorte bzw. Modul | Client |
+| Besatzung | je Mitglied, auch Kaserne und Entlassene | Client |
+| Vorteile der Besatzung | eine Zeile je gelerntem Vorteil | Client |
+| Depot | Ausrüstung, Verbrauchsmaterial, Munition, Module, Besatzungsbücher, Reserven, Blaupausen-Fragmente | Client |
+| Konto | Währungen, Premium, allgemeine Angaben | beide |
+| Kontostatistik je Gefechtsart | Gesamtwerte des Kontos | API |
+| Auszeichnungen des Kontos, Auszeichnungen je Panzer | Medaillen und Serien | API |
+| Technische Daten | Grundausstattung laut Enzyklopädie | API |
+| Persönliche Reserven, Gemietete Fahrzeuge, Persönliche Aufträge | private Kontodaten | API |
+
+Eine Tabelle erscheint nur, wenn es Daten dafür gibt. Die Tabellen mit einer
+Zeile je Panzer *und* Gefechtsart, Platz oder Vorteil sind absichtlich „lang“:
+So lassen sie sich in Excel filtern und als Pivot-Tabelle auswerten.
+
+Exportieren:
+
+- **Diese Auswahl als CSV:** die gewählte Tabelle mit der aktuellen Suche und
+  Spaltenauswahl.
+- **Excel-Datei:** alle Tabellen in einer Arbeitsmappe, ein Blatt je Tabelle,
+  mit fixierter Kopfzeile, Filter, echten Zahlen und echten Datumswerten.
+- **ZIP:** eine CSV-Datei je Tabelle.
+- **JSON:** alle Tabellen mit Spaltenbeschreibung.
 
 ### Quelle 1: Wargaming-API
 
@@ -97,7 +132,7 @@ dann zeigt die Oberfläche diese Daten.
 
 ## Kommandozeile
 
-Alles außer der Tabelle geht auch ohne Browser:
+Alles geht auch ohne Browser:
 
 ```
 python -m wot_toolset config --application-id DEINE_ID --realm eu --language de
@@ -108,6 +143,9 @@ python -m wot_toolset list --tier 10 --details
 python -m wot_toolset export panzer    garage.csv
 python -m wot_toolset export besatzung besatzung.csv
 python -m wot_toolset export json      garage.json
+python -m wot_toolset tabellen              # Tabellen der Ansicht „Daten“ auflisten
+python -m wot_toolset export daten     daten.xlsx    # alle Tabellen; auch .zip oder .json
+python -m wot_toolset export tabelle   vorteile.csv --id vorteile --suche "Sechster Sinn"
 python -m wot_toolset logout
 ```
 
@@ -186,8 +224,8 @@ Quellen zusammengeführt.
 
 ## Stand der Prüfung
 
-- 85 automatische Tests decken API-Client, Anmeldung, Zusammenführung,
-  CSV-Export, Web-Server, Mod-Export und Paketbau ab
+- 117 automatische Tests decken API-Client, Anmeldung, Zusammenführung,
+  Tabellen, Exporte (CSV, Excel, ZIP), Web-Server, Mod-Export und Paketbau ab
   (`python -m unittest discover -s tests`).
 - Die Oberfläche wurde mit Beispieldaten im Browser durchgeklickt.
 - Der Workflow „Mod bauen“ kompiliert und packt den Mod mit Python 2.7 und
@@ -207,7 +245,9 @@ wot_toolset/          Toolset (Python 3, nur Standardbibliothek)
   garage.py           Garage und Anmeldung über die API
   client_export.py    Export des Mods finden, lesen; Mod installieren
   model.py            beide Quellen zusammenführen
-  export.py           CSV und JSON
+  datasets.py         alle Angaben als flache Tabellen (Ansicht „Daten“)
+  export.py           CSV, ZIP und JSON
+  xlsx.py             Excel-Arbeitsmappen schreiben
   server.py           lokale Web-Oberfläche
   web/                Seite der Oberfläche
 mod/

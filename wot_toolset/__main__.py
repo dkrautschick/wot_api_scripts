@@ -16,6 +16,7 @@ from . import __version__, export
 from .api import ApiError, WotApi
 from .client_export import ClientExportError, candidate_dirs, find_export, install_mod, load_export
 from .config import LANGUAGES, REALMS, Store
+from .datasets import build_datasets, select
 from .garage import fetch_garage, renew_token, token_from_manual_entry
 from .model import build_model
 from .server import DEFAULT_PORT, RENEW_BELOW, error_text, make_server, serve
@@ -199,7 +200,53 @@ def cmd_list(store: Store, args) -> int:
     return 0
 
 
+def _datasets(store: Store) -> list:
+    settings = store.load_settings()
+    token = store.load_token() or {}
+    snapshot = None
+    if token.get("account_id"):
+        snapshot = store.load_api_snapshot(token.get("realm"), token.get("account_id"))
+    document = None
+    path = find_export(settings["client_export_path"], settings["game_dir"], token.get("account_id"))
+    if path is not None:
+        document = load_export(path)
+    return build_datasets(build_model(snapshot, document), snapshot, document)
+
+
+def cmd_tables(store: Store, args) -> int:
+    datasets = _datasets(store)
+    if not datasets:
+        print("Keine Daten. Lade zuerst die Garage mit „fetch“ oder installiere den Client-Mod.")
+        return 0
+    for dataset in datasets:
+        print("%-24s %6d Zeilen  %s" % (dataset["id"], len(dataset["rows"]), dataset["title"]))
+    return 0
+
+
 def cmd_export(store: Store, args) -> int:
+    out = Path(args.out)
+    if args.what == "daten":
+        datasets = _datasets(store)
+        suffix = out.suffix.lower()
+        if suffix == ".zip":
+            data = export.datasets_zip(datasets, args.delimiter)
+        elif suffix == ".json":
+            data = export.datasets_json(datasets)
+        elif suffix == ".xlsx":
+            data = export.datasets_xlsx(datasets)
+        else:
+            raise ValueError("Für „daten“ muss die Zieldatei auf .xlsx, .zip oder .json enden.")
+        out.write_bytes(data)
+        print("Geschrieben: %s (%d Tabellen)" % (out.resolve(), len(datasets)))
+        return 0
+    if args.what == "tabelle":
+        matches = [d for d in _datasets(store) if d["id"] == args.id]
+        if not matches:
+            raise ValueError("Tabelle „%s“ gibt es nicht. „tabellen“ zeigt alle." % args.id)
+        columns = [c for c in (args.spalten or "").split(",") if c] or None
+        out.write_bytes(export.dataset_csv(select(matches[0], args.suche or "", columns), args.delimiter))
+        print("Geschrieben: %s" % out.resolve())
+        return 0
     model = _model(store)
     if args.what == "json":
         data = export.to_json(model)
@@ -207,7 +254,6 @@ def cmd_export(store: Store, args) -> int:
         data = export.to_csv(export.crew_rows(model), args.delimiter)
     else:
         data = export.to_csv(export.vehicle_rows(model), args.delimiter)
-    out = Path(args.out)
     out.write_bytes(data)
     print("Geschrieben: %s" % out.resolve())
     return 0
@@ -276,10 +322,16 @@ def build_parser() -> argparse.ArgumentParser:
     listing.set_defaults(func=cmd_list)
 
     exporting = sub.add_parser("export", help="Garage als Datei speichern")
-    exporting.add_argument("what", choices=("panzer", "besatzung", "json"))
+    exporting.add_argument("what", choices=("panzer", "besatzung", "json", "daten", "tabelle"),
+                           help="daten = alle Tabellen (.xlsx, .zip oder .json); tabelle = eine Tabelle als CSV")
     exporting.add_argument("out", help="Zieldatei")
+    exporting.add_argument("--id", help="für „tabelle“: Kennung der Tabelle, siehe „tabellen“")
+    exporting.add_argument("--suche", help="für „tabelle“: nur Zeilen mit diesem Text")
+    exporting.add_argument("--spalten", help="für „tabelle“: Spalten-Schlüssel, durch Komma getrennt")
     exporting.add_argument("--delimiter", default=";", help="Trennzeichen für CSV (Standard ;)")
     exporting.set_defaults(func=cmd_export)
+
+    sub.add_parser("tabellen", help="Alle Tabellen der Ansicht „Daten“ auflisten").set_defaults(func=cmd_tables)
 
     install = sub.add_parser("install-mod", help="Client-Mod in den Spielordner kopieren")
     install.add_argument("--game-dir", help="Spielordner, z. B. C:\\Games\\World_of_Tanks_EU")

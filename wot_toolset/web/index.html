@@ -14,6 +14,7 @@
     <button type="button" data-ansicht="panzer" aria-pressed="true">Panzer</button>
     <button type="button" data-ansicht="besatzung" aria-pressed="false">Besatzung</button>
     <button type="button" data-ansicht="depot" aria-pressed="false">Depot</button>
+    <button type="button" data-ansicht="daten" aria-pressed="false">Daten</button>
     <button type="button" data-ansicht="einstellungen" aria-pressed="false">Einstellungen</button>
   </nav>
 </header>
@@ -102,6 +103,39 @@
 
   <section id="ansicht-depot" class="ansicht" hidden>
     <div class="depot" id="depot"></div>
+  </section>
+
+  <section id="ansicht-daten" class="ansicht" hidden>
+    <div class="daten">
+      <nav class="tabellenliste" aria-label="Tabellen">
+        <ul id="tabellenliste"></ul>
+        <div class="gesamtexport">
+          <strong>Alle Tabellen</strong>
+          <a href="/export/daten.xlsx" download>Excel-Datei, ein Blatt je Tabelle</a>
+          <a href="/export/daten.zip" download>ZIP mit einer CSV je Tabelle</a>
+          <a href="/export/daten.json" download>JSON</a>
+        </div>
+      </nav>
+      <div class="tabellenbereich">
+        <div class="leer" id="d-leer" hidden></div>
+        <div id="d-inhalt" hidden>
+          <h2 id="d-titel"></h2>
+          <p class="hinweis" id="d-beschreibung"></p>
+          <form class="filter" id="d-filter" autocomplete="off">
+            <label>Suche in dieser Tabelle <input type="search" id="d-suche" placeholder="Text in beliebiger Spalte"></label>
+            <details class="spaltenwahl">
+              <summary>Spalten wählen</summary>
+              <div class="spalten" id="d-spalten"></div>
+            </details>
+            <a class="knopf" id="d-csv" href="#" download>Diese Auswahl als CSV</a>
+            <span class="anzahl" id="d-anzahl"></span>
+          </form>
+          <div class="tabellenrahmen">
+            <table id="datentabelle"><thead><tr></tr></thead><tbody></tbody></table>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section id="ansicht-einstellungen" class="ansicht" hidden>

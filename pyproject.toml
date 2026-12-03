@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "wot-toolset"
-version = "1.0.0"
+version = "1.1.0"
 description = "World-of-Tanks-Garage aus der Wargaming-API und aus dem Spielclient auslesen"
 readme = "README.md"
 requires-python = ">=3.9"

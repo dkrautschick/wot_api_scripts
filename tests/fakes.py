@@ -113,7 +113,11 @@ def tiger():
         shells=Collector([[artefact(41, '_88mm_PzGr_39_43', 'Pzgr. 39/43', type='ARMOR_PIERCING', count=60),
                            artefact(42, '_88mm_PzGr_40_43', 'Pzgr. 40/43', type='ARMOR_PIERCING_CR', count=20)]]),
         descriptor=Obj(type=Obj(crewRoles=[('commander', 'radioman'), ('gunner',), ('driver',), ('loader',)])),
-        crew=[(0, commander), (1, gunner), (2, None), (3, None)])
+        crew=[(0, commander), (1, gunner), (2, None), (3, None)],
+        postProgression=PostProgression(), getState=lambda: ('undamaged', 'info'),
+        isXPToTman=True, isAutoRepair=True, isAutoLoad=True, isAutoEquip=False, repairCost=0,
+        isInBattle=False, isBroken=False, isAmmoFull=True, isFullyElite=True, dailyXPFactor=2,
+        sellPrices=Obj(itemPrice=Obj(price=Obj(credits=695000, gold=0))))
 
 
 def broken_vehicle():
@@ -126,17 +130,63 @@ class Dossier(object):
         stats = Obj()
         stats.getBattlesCount = lambda: 200
         stats.getWinsCount = lambda: 110
+        stats.getLossesCount = lambda: 85
+        stats.getSurvivedBattlesCount = lambda: 70
+        stats.getDamageDealt = lambda: 246900
         stats.getAvgDamage = lambda: 1234.5
         stats.getAvgXP = lambda: 678.9
+        stats.getMaxDamage = lambda: 4321
         return stats
 
     def getTotalStats(self):
         return Obj()
 
 
+class Step(object):
+    def __init__(self, received):
+        self._received = received
+
+    def isReceived(self):
+        return self._received
+
+
+class PostProgression(object):
+    """Like PostProgressionItem: field modifications of one vehicle."""
+
+    def __init__(self, received=3, total=8):
+        self._steps = [Step(i < received) for i in range(total)]
+
+    def isExists(self):
+        return True
+
+    def iterUnorderedSteps(self):
+        return iter(self._steps)
+
+    def getCompletion(self):
+        return Obj(value='partial')
+
+
+class Inventory(object):
+    def __init__(self, counts):
+        self._counts = counts
+
+    def getItems(self, type_id, int_cd=None):
+        return self._counts.get(type_id)
+
+
 class Items(object):
+    """Like ItemsRequester, as far as the mod uses it."""
+    SHELLS = 10
+
+    def __init__(self):
+        self.inventory = Inventory({self.SHELLS: {41: 120, 42: 0, 777: 5}})
+        self._by_cd = {41: artefact(41, '_88mm_PzGr_39_43', 'Pzgr. 39/43', type='ARMOR_PIERCING', count=0, level=8)}
+
     def getVehicleDossier(self, int_cd):
         return Dossier()
+
+    def getItemByCD(self, int_cd):
+        return self._by_cd.get(int_cd)
 
 
 def t34():
@@ -162,15 +212,35 @@ def t34():
 def sample_export():
     """A complete export document as the mod would write it."""
     import mod_garage_export as mod
+    book = Obj(intCD=61, userName='Ausbildungshandbuch (Deutschland)')
+    book.getFreeCount = lambda: 4
+    book.getBookType = lambda: 'crewBook'
+    book.getNation = lambda: 'germany'
+    book.getXP = lambda: 100000
+    reserve = Obj(boosterID=5031, userName='+50 % Erfahrung', count=7, effectValue=50, effectTime=3600)
+    reserve.getTypeAsString = lambda: 'booster_xp'
+    blueprints = Obj()
+    blueprints.getIntelligenceCount = lambda: 42
+    blueprints.getAllNationalFragmentsData = lambda: {'germany': 12, 'ussr': 3}
     depot = {
         'equipment': mod.dump_depot_items({1: opt_device(5, 'camouflageNet', 'Tarnnetz', count=3)}),
         'consumables': mod.dump_depot_items({1: artefact(33, 'handExtinguishers', 'Handfeuerlöscher', inventoryCount=12)}),
         'directives': [],
+        'shells': mod.dump_inventory_counts(Items(), Items.SHELLS, mod.dump_shell),
+        'modules': [],
+        'crewBooks': mod.dump_crew_books({1: book}),
+        'reserves': mod.dump_reserves({1: reserve}),
+        'blueprints': mod.dump_blueprints(blueprints),
     }
+    balances = mod.dump_balances(Obj(credits=12345678, gold=2500, crystal=9100, freeXP=345678, equipCoin=12,
+                                     isPremium=True, activePremiumExpiryTime=1800000000, vehicleSlots=180,
+                                     tankmenBerthsCount=60, globalRating=7890))
     return mod.build_export(
         [tiger(), t34()],
         barracks=[tankman(99, 'Hans Müller', 'loader', in_tank=False,
                           skills=[skill('loader_pedant', 'Sicheres Verstauen')])],
         depot=depot, items=Items(),
         meta={'account': {'name': 'Tester', 'databaseID': 500123},
-              'client': {'realm': 'EU', 'version': 'v.2.4.2.1 #1011', 'language': 'de'}})
+              'client': {'realm': 'EU', 'version': 'v.2.4.2.1 #1011', 'language': 'de'},
+              'balances': balances,
+              'dismissed': [mod.dump_tankman(tankman(77, 'Fritz Lang', 'gunner', in_tank=False))]})

@@ -8,6 +8,8 @@ from __future__ import annotations
 import csv
 import io
 import json
+import time
+import zipfile
 from typing import List, Optional
 
 from .model import all_tankmen
@@ -203,3 +205,76 @@ def to_csv(rows: List[List[str]], delimiter: str = ";") -> bytes:
 
 def to_json(model: dict) -> bytes:
     return json.dumps(model, ensure_ascii=False, indent=1).encode("utf-8")
+
+
+# -- tables of the "Daten" view -------------------------------------------
+
+def format_cell(value, kind: str) -> str:
+    """One cell as text for CSV: German decimal comma, ja/nein, readable dates."""
+    if value is None:
+        return ""
+    if isinstance(value, bool) or kind == "bool":
+        return "ja" if value else "nein"
+    if kind == "date" and isinstance(value, (int, float)):
+        return time.strftime("%Y-%m-%d %H:%M", time.localtime(value))
+    if isinstance(value, float):
+        return ("%.2f" % value).rstrip("0").rstrip(".").replace(".", ",")
+    return str(value)
+
+
+def dataset_rows(dataset: dict) -> List[List[str]]:
+    """Header and rows of a dataset as text cells."""
+    from .datasets import cell_type
+
+    columns = dataset["columns"]
+    rows = [[column["label"] for column in columns]]
+    for row in dataset["rows"]:
+        rows.append([format_cell(row.get(column["key"]), cell_type(dataset, row, column)) for column in columns])
+    return rows
+
+
+def dataset_csv(dataset: dict, delimiter: str = ";") -> bytes:
+    return to_csv(dataset_rows(dataset), delimiter)
+
+
+def datasets_zip(datasets: List[dict], delimiter: str = ";") -> bytes:
+    """All tables as CSV files in one ZIP archive."""
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        for dataset in datasets:
+            archive.writestr("%s.csv" % dataset["id"], dataset_csv(dataset, delimiter))
+    return buffer.getvalue()
+
+
+def datasets_xlsx(datasets: List[dict]) -> bytes:
+    """All tables in one Excel workbook, with an overview sheet in front."""
+    from . import xlsx
+    from .datasets import cell_type
+
+    overview_rows = [
+        [(dataset["title"], "text"), (len(dataset["rows"]), "number"), (dataset["source"], "text"),
+         (dataset["description"], "text")]
+        for dataset in datasets
+    ]
+    sheets = [("Übersicht", [("Tabelle", "text"), ("Zeilen", "number"), ("Quelle", "text"), ("Inhalt", "text")],
+               overview_rows)]
+    for dataset in datasets:
+        columns = dataset["columns"]
+        rows = [
+            [(row.get(column["key"]), cell_type(dataset, row, column)) for column in columns]
+            for row in dataset["rows"]
+        ]
+        sheets.append((dataset["title"], [(column["label"], column["type"]) for column in columns], rows))
+    return xlsx.write_workbook(sheets)
+
+
+def datasets_json(datasets: List[dict]) -> bytes:
+    cleaned = []
+    for dataset in datasets:
+        keys = [column["key"] for column in dataset["columns"]]
+        cleaned.append({
+            "id": dataset["id"], "title": dataset["title"], "description": dataset["description"],
+            "source": dataset["source"], "columns": dataset["columns"],
+            "rows": [{key: row.get(key) for key in keys} for row in dataset["rows"]],
+        })
+    return json.dumps(cleaned, ensure_ascii=False, indent=1).encode("utf-8")

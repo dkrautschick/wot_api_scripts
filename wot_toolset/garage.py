@@ -15,67 +15,42 @@ from .config import Store
 SNAPSHOT_SCHEMA = 1
 ENCYCLOPEDIA_MAX_AGE = 14 * 24 * 3600
 
-STATS_FIELDS = (
-    "tank_id",
-    "in_garage",
-    "mark_of_mastery",
-    "all.battles",
-    "all.wins",
-    "random.battles",
-    "random.wins",
-    "random.damage_dealt",
-    "random.xp",
-)
-VEHICLE_FIELDS = (
-    "tank_id",
-    "name",
-    "short_name",
-    "nation",
-    "tier",
-    "type",
-    "is_premium",
-    "tag",
-    "images.small_icon",
-    "images.contour_icon",
-)
-
-
+# Battle modes tanks/stats only returns on request.
+STATS_EXTRA = ("random", "epic", "ranked_battles", "ranked_10x10", "fallout")
+# Private account data that is only returned on request.
+ACCOUNT_EXTRA = ("private.garage", "private.boosters", "private.rented", "private.personal_missions")
 # tanks/stats answers with at most this many vehicles per call.
 STATS_PAGE_LIMIT = 100
 
 
-def fetch_garage_ids(api: WotApi, account_id: int, access_token: str) -> Optional[list]:
-    """Ids of all vehicles in the garage, or None if the API does not tell.
+def fetch_account(api: WotApi, account_id: int, access_token: str) -> dict:
+    """The account record with statistics and, for the token's owner, private data."""
+    data = api.data(
+        "account/info",
+        {"account_id": account_id, "access_token": access_token, "extra": ACCOUNT_EXTRA},
+    )
+    record = (data or {}).get(str(account_id)) or {}
+    private = record.get("private")
+    if isinstance(private, dict):
+        # The contact list is other people's data and of no use here.
+        private.pop("grouped_contacts", None)
+    return record
 
-    ``account/info`` lists them in the private field ``garage``. That list is
-    complete; ``tanks/stats`` on its own stops at 100 vehicles.
+
+def garage_ids_of(account: dict) -> Optional[list]:
+    """Ids of all vehicles in the garage, or None if the API did not tell.
+
+    The list in the private account data is complete; ``tanks/stats`` on its
+    own stops at 100 vehicles.
     """
-    # First with a field filter to keep the answer small; if the filter hides
-    # the extra field, ask again for the whole record.
-    for fields in ("private.garage", None):
-        data = api.data(
-            "account/info",
-            {
-                "account_id": account_id,
-                "access_token": access_token,
-                "extra": "private.garage",
-                "fields": fields,
-            },
-        )
-        entry = (data or {}).get(str(account_id)) or {}
-        garage = (entry.get("private") or {}).get("garage")
-        if isinstance(garage, list):
-            return [int(tank_id) for tank_id in garage]
+    garage = (account.get("private") or {}).get("garage")
+    if isinstance(garage, list):
+        return [int(tank_id) for tank_id in garage]
     return None
 
 
 def _stats_call(api: WotApi, account_id: int, access_token: str, extra_params: dict) -> Optional[list]:
-    params = {
-        "account_id": account_id,
-        "access_token": access_token,
-        "extra": "random",
-        "fields": STATS_FIELDS,
-    }
+    params = {"account_id": account_id, "access_token": access_token, "extra": STATS_EXTRA}
     params.update(extra_params)
     return (api.data("tanks/stats", params) or {}).get(str(account_id))
 
@@ -104,28 +79,54 @@ def fetch_garage_stats(api: WotApi, account_id: int, access_token: str) -> list:
     return entries
 
 
+def fetch_tank_achievements(api: WotApi, account_id: int, access_token: str, tank_ids: Iterable[int]) -> dict:
+    """Medals and series per vehicle, in batches of 100 ids."""
+    result = {}
+    for batch in chunks(tank_ids):
+        data = api.data(
+            "tanks/achievements",
+            {"account_id": account_id, "access_token": access_token, "tank_id": batch},
+        )
+        for entry in (data or {}).get(str(account_id)) or []:
+            result[int(entry["tank_id"])] = entry
+    return result
+
+
+def fetch_account_achievements(api: WotApi, account_id: int) -> dict:
+    data = api.data("account/achievements", {"account_id": account_id})
+    return (data or {}).get(str(account_id)) or {}
+
+
+def fetch_achievement_names(api: WotApi) -> dict:
+    """Technical name of every medal -> its name in the chosen language."""
+    data = api.data("encyclopedia/achievements", {"fields": "name,name_i18n,section", "language": api.language})
+    names = {}
+    for key, entry in (data or {}).items():
+        if isinstance(entry, dict):
+            names[entry.get("name") or key] = {"name": entry.get("name_i18n") or key, "section": entry.get("section")}
+    return names
+
+
 def resolve_vehicles(api: WotApi, store: Store, tank_ids: Iterable[int]) -> dict:
     """Names, nation, tier and type for ``tank_ids``, cached on disk per language."""
     cache = store.load_encyclopedia(api.realm, api.language)
     entries = cache.get("vehicles") if isinstance(cache.get("vehicles"), dict) else {}
     fetched_at = float(cache.get("fetchedAt") or 0)
-    if time.time() - fetched_at > ENCYCLOPEDIA_MAX_AGE:
+    # "full": the cache holds complete entries, not the few fields of version 1.0.
+    if not cache.get("full") or time.time() - fetched_at > ENCYCLOPEDIA_MAX_AGE:
         # Names and tiers change with balance patches; start over now and then.
         entries, fetched_at = {}, time.time()
 
     wanted = [int(t) for t in tank_ids]
     missing = [t for t in wanted if str(t) not in entries]
     for batch in chunks(missing):
-        data = api.data(
-            "encyclopedia/vehicles",
-            {"tank_id": batch, "fields": VEHICLE_FIELDS, "language": api.language},
-        )
+        data = api.data("encyclopedia/vehicles", {"tank_id": batch, "language": api.language})
         for tank_id in batch:
             # Vehicles the encyclopedia does not list come back as null; remember
             # that too, so they are not requested again on every refresh.
             entries[str(tank_id)] = (data or {}).get(str(tank_id)) or {}
     if missing:
-        store.save_encyclopedia(api.realm, api.language, {"fetchedAt": fetched_at, "vehicles": entries})
+        store.save_encyclopedia(api.realm, api.language, {"fetchedAt": fetched_at, "full": True, "vehicles": entries})
     return {t: entries.get(str(t)) or {} for t in wanted}
 
 
@@ -156,11 +157,28 @@ def _vehicle(stats: dict, info: dict) -> dict:
     }
 
 
+def _optional(errors: list, label: str, call, default):
+    """Run a nice-to-have request; a failure is noted and does not stop the fetch."""
+    try:
+        return call()
+    except ApiError as exc:
+        if exc.is_auth_error:
+            raise
+        errors.append("%s: %s" % (label, exc))
+        return default
+
+
 def fetch_garage(api: WotApi, store: Store, token: dict) -> dict:
-    """Fetch the garage, save it as a snapshot and return it."""
+    """Fetch the garage and everything else the API offers about it.
+
+    The result is saved as a snapshot and returned.
+    """
     account_id = int(token["account_id"])
     access_token = token["access_token"]
-    garage_ids = fetch_garage_ids(api, account_id, access_token)
+    errors: list = []
+
+    account = fetch_account(api, account_id, access_token)
+    garage_ids = garage_ids_of(account)
     if garage_ids is not None:
         by_id = fetch_stats_for(api, account_id, access_token, garage_ids)
         # Keep every garage vehicle, also those without a single battle.
@@ -169,17 +187,33 @@ def fetch_garage(api: WotApi, store: Store, token: dict) -> dict:
     else:
         stats = fetch_garage_stats(api, account_id, access_token)
         truncated = len(stats) >= STATS_PAGE_LIMIT
-    info = resolve_vehicles(api, store, [entry["tank_id"] for entry in stats])
+    tank_ids = [int(entry["tank_id"]) for entry in stats]
+    info = resolve_vehicles(api, store, tank_ids)
+
     snapshot = {
         "schema": SNAPSHOT_SCHEMA,
         "source": "api",
         "realm": api.realm,
         "language": api.language,
         "fetchedAt": int(time.time()),
-        "account": {"id": account_id, "nickname": token.get("nickname")},
+        "account": {"id": account_id, "nickname": account.get("nickname") or token.get("nickname")},
         # True when the garage list was unavailable and the answer may be cut off.
         "truncated": truncated,
-        "vehicles": [_vehicle(entry, info.get(int(entry["tank_id"])) or {}) for entry in stats],
+        "vehicles": [_vehicle(entry, info.get(tank_id) or {}) for tank_id, entry in zip(tank_ids, stats)],
+        # Everything below feeds the "Daten" view and the exports.
+        "accountInfo": account,
+        "tankStats": {str(tank_id): entry for tank_id, entry in zip(tank_ids, stats)},
+        "vehicleInfo": {str(tank_id): info.get(tank_id) or {} for tank_id in tank_ids},
+        "tankAchievements": {
+            str(tank_id): entry
+            for tank_id, entry in _optional(
+                errors, "tanks/achievements",
+                lambda: fetch_tank_achievements(api, account_id, access_token, tank_ids), {}).items()
+        },
+        "accountAchievements": _optional(
+            errors, "account/achievements", lambda: fetch_account_achievements(api, account_id), {}),
+        "achievementNames": _optional(errors, "encyclopedia/achievements", lambda: fetch_achievement_names(api), {}),
+        "errors": errors,
     }
     store.save_api_snapshot(snapshot)
     return snapshot

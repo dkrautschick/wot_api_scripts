@@ -447,6 +447,162 @@ function zeichneDepot() {
   }
 }
 
+/* ---- Daten ----------------------------------------------------------- */
+
+const ZEILEN_GRENZE = 300;
+const daten = { liste: [], id: null, tabelle: null, sichtbar: null, sortierung: null };
+
+function zellentext(wert, typ, schluessel) {
+  if (wert === null || wert === undefined || wert === "") return "";
+  if (/(^id|Id)$/.test(schluessel || "")) return String(wert);   // identifiers get no thousands separator
+  if (typ === "bool" || typeof wert === "boolean") return wert ? "ja" : "nein";
+  if (typ === "date" && typeof wert === "number") return zeitpunkt(wert);
+  if (typeof wert === "number") {
+    return wert.toLocaleString("de-DE", { maximumFractionDigits: 2 });
+  }
+  return String(wert);
+}
+
+function zellentyp(zeile, spalte) {
+  return spalte.key === "value" && zeile._type ? zeile._type : spalte.type;
+}
+
+function datenZeilen() {
+  const tabelle = daten.tabelle;
+  const suche = $("d-suche").value.trim().toLowerCase();
+  let zeilen = tabelle.rows;
+  if (suche) {
+    zeilen = zeilen.filter((zeile) => tabelle.columns
+      .map((spalte) => zeile[spalte.key]).filter((w) => w !== null && w !== undefined)
+      .join(" ").toLowerCase().includes(suche));
+  }
+  if (daten.sortierung) {
+    const { key, absteigend } = daten.sortierung;
+    const richtung = absteigend ? -1 : 1;
+    zeilen = zeilen.slice().sort((a, b) => {
+      const x = a[key];
+      const y = b[key];
+      const xFehlt = x === null || x === undefined || x === "";
+      const yFehlt = y === null || y === undefined || y === "";
+      if (xFehlt || yFehlt) return xFehlt === yFehlt ? 0 : (xFehlt ? 1 : -1);
+      if (typeof x === "number" && typeof y === "number") return (x - y) * richtung;
+      return String(x).localeCompare(String(y), "de", { numeric: true }) * richtung;
+    });
+  }
+  return zeilen;
+}
+
+function zeichneDatentabelle() {
+  const tabelle = daten.tabelle;
+  if (!tabelle) return;
+  const spalten = tabelle.columns.filter((spalte) => daten.sichtbar.has(spalte.key));
+  const zeilen = datenZeilen();
+
+  const kopf = document.querySelector("#datentabelle thead tr");
+  leeren(kopf);
+  for (const spalte of spalten) {
+    const zelle = el("th", { scope: "col", class: spalte.type === "number" ? "zahl" : null, text: spalte.label });
+    if (daten.sortierung && daten.sortierung.key === spalte.key) {
+      zelle.setAttribute("aria-sort", daten.sortierung.absteigend ? "descending" : "ascending");
+    }
+    zelle.addEventListener("click", () => {
+      const gleiche = daten.sortierung && daten.sortierung.key === spalte.key;
+      daten.sortierung = { key: spalte.key, absteigend: gleiche ? !daten.sortierung.absteigend : spalte.type === "number" };
+      zeichneDatentabelle();
+    });
+    kopf.append(zelle);
+  }
+
+  const koerper = document.querySelector("#datentabelle tbody");
+  leeren(koerper);
+  for (const zeile of zeilen.slice(0, ZEILEN_GRENZE)) {
+    const tr = el("tr");
+    for (const spalte of spalten) {
+      const typ = zellentyp(zeile, spalte);
+      const text = zellentext(zeile[spalte.key], typ, spalte.key);
+      tr.append(el("td", { class: typ === "number" && typeof zeile[spalte.key] === "number" ? "zahl" : null, text, title: text.length > 40 ? text : null }));
+    }
+    koerper.append(tr);
+  }
+
+  let anzahl = zeilen.length + " von " + tabelle.rows.length + " Zeilen";
+  if (zeilen.length > ZEILEN_GRENZE) anzahl += ", angezeigt werden die ersten " + ZEILEN_GRENZE + ". Der Export enthält alle.";
+  $("d-anzahl").textContent = anzahl;
+
+  const parameter = new URLSearchParams();
+  const suche = $("d-suche").value.trim();
+  if (suche) parameter.set("q", suche);
+  if (spalten.length !== tabelle.columns.length) parameter.set("cols", spalten.map((s) => s.key).join(","));
+  const anhang = parameter.toString();
+  $("d-csv").href = "/export/daten/" + encodeURIComponent(tabelle.id) + ".csv" + (anhang ? "?" + anhang : "");
+  $("d-csv").setAttribute("download", tabelle.id + ".csv");
+}
+
+function zeichneSpaltenwahl() {
+  const feld = $("d-spalten");
+  leeren(feld);
+  const setze = (alle) => {
+    daten.sichtbar = new Set(alle ? daten.tabelle.columns.map((s) => s.key) : []);
+    zeichneSpaltenwahl();
+    zeichneDatentabelle();
+  };
+  const alle = el("button", { type: "button", text: "Alle" });
+  alle.addEventListener("click", () => setze(true));
+  const keine = el("button", { type: "button", text: "Keine" });
+  keine.addEventListener("click", () => setze(false));
+  feld.append(el("div", { class: "alle" }, alle, keine));
+  for (const spalte of daten.tabelle.columns) {
+    const haken = el("input", { type: "checkbox", checked: daten.sichtbar.has(spalte.key) });
+    haken.addEventListener("change", () => {
+      if (haken.checked) daten.sichtbar.add(spalte.key); else daten.sichtbar.delete(spalte.key);
+      zeichneDatentabelle();
+    });
+    feld.append(el("label", {}, haken, spalte.label));
+  }
+}
+
+async function waehleTabelle(id) {
+  daten.id = id;
+  for (const knopf of document.querySelectorAll("#tabellenliste button")) {
+    knopf.setAttribute("aria-current", String(knopf.dataset.id === id));
+  }
+  const tabelle = await hole("/api/datasets/" + encodeURIComponent(id));
+  if (daten.id !== id) return;                       // another table was chosen meanwhile
+  daten.tabelle = tabelle;
+  daten.sichtbar = new Set(tabelle.columns.map((s) => s.key));
+  daten.sortierung = null;
+  $("d-suche").value = "";
+  $("d-titel").textContent = tabelle.title;
+  $("d-beschreibung").textContent = tabelle.description + " Quelle: " + tabelle.source + ".";
+  $("d-inhalt").hidden = false;
+  zeichneSpaltenwahl();
+  zeichneDatentabelle();
+}
+
+async function ladeDaten() {
+  daten.liste = await hole("/api/datasets");
+  const liste = $("tabellenliste");
+  leeren(liste);
+  for (const tabelle of daten.liste) {
+    const knopf = el("button", { type: "button", "data-id": tabelle.id },
+      el("span", { text: tabelle.title }), el("span", { text: zahl(tabelle.rowCount) }));
+    knopf.addEventListener("click", () => waehleTabelle(tabelle.id).catch((fehler) => melde(fehler.message, true)));
+    liste.append(el("li", {}, knopf));
+  }
+  const leer = $("d-leer");
+  leeren(leer);
+  leer.hidden = daten.liste.length > 0;
+  document.querySelector(".tabellenliste").hidden = daten.liste.length === 0;
+  if (!daten.liste.length) {
+    $("d-inhalt").hidden = true;
+    leer.append(el("h2", { text: "Noch keine Daten" }),
+      el("p", { text: "Lade die Garage aus der API oder lies den Export des Client-Mods ein. Danach stehen hier alle Angaben als Tabellen bereit." }));
+    return;
+  }
+  const noch = daten.liste.some((t) => t.id === daten.id) ? daten.id : daten.liste[0].id;
+  await waehleTabelle(noch);
+}
+
 /* ---- Kopf, Quellen, Einstellungen ------------------------------------ */
 
 function fuelleAuswahl(select, werte, beschriftung, behalteErste) {
@@ -479,6 +635,7 @@ function zeichneRahmen() {
   const hinweise = [];
   if (state.auth.lastError) hinweise.push(state.auth.lastError);
   if (api && api.truncated) hinweise.push("Die API hat die Garagenliste nicht geliefert; die Panzerliste aus der API kann bei 100 abgeschnitten sein.");
+  if (api && api.errors && api.errors.length) hinweise.push("Einige Zusatzdaten konnte die API nicht liefern: " + api.errors.join("; ") + ".");
   if (garage.accountMismatch) hinweise.push("API und Client-Export gehören zu verschiedenen Konten.");
   if (garage.onlyInApi.length) {
     const n = garage.onlyInApi.length;
@@ -530,6 +687,7 @@ async function ladeAlles() {
   zustand.state = state;
   zustand.garage = garage;
   zeichneAlles();
+  await ladeDaten();
 }
 
 async function mitSperre(knopf, arbeit) {
@@ -561,6 +719,8 @@ function starte() {
   }
   $("filter").addEventListener("submit", (e) => e.preventDefault());
   for (const id of ["b-suche", "b-kaserne"]) $(id).addEventListener("input", zeichneBesatzung);
+  $("d-suche").addEventListener("input", zeichneDatentabelle);
+  $("d-filter").addEventListener("submit", (e) => e.preventDefault());
 
   for (const kopf of document.querySelectorAll("#panzertabelle th[data-sort]")) {
     kopf.addEventListener("click", () => {
@@ -575,6 +735,7 @@ function starte() {
     zustand.garage = await sende("/api/refresh");
     zustand.state = await hole("/api/state");
     zeichneAlles();
+    await ladeDaten();
   }));
   $("client-laden").addEventListener("click", (e) => mitSperre(e.currentTarget, ladeAlles));
 

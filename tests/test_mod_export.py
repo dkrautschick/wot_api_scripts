@@ -80,8 +80,36 @@ class ExportTest(unittest.TestCase):
         self.assertEqual(crew[2]['roles'], ['driver'])
 
     def test_stats(self):
-        self.assertEqual(self.tiger['stats']['battles'], 200)
-        self.assertEqual(self.tiger['stats']['wins'], 110)
+        stats = self.tiger['stats']
+        self.assertEqual((stats['battles'], stats['wins'], stats['losses'], stats['survived']), (200, 110, 85, 70))
+        self.assertEqual(stats['avgDamage'], 1234.5)           # averages keep their fraction
+        self.assertEqual(stats['maxDamage'], 4321)
+        self.assertIsNone(stats['shots'])                      # getter missing in this client: field stays empty
+
+    def test_field_modifications_and_condition(self):
+        self.assertEqual(self.tiger['fieldModifications'],
+                         {'exists': True, 'completion': 'partial', 'receivedSteps': 3, 'totalSteps': 8})
+        condition = self.tiger['condition']
+        self.assertEqual(condition['state'], 'undamaged')
+        self.assertTrue(condition['acceleratedCrewTraining'])
+        self.assertEqual(condition['sellPriceCredits'], 695000)
+        self.assertIsNone(condition['rentLeftTime'])
+        # a vehicle without field modifications
+        t34 = mod.dump_vehicle(fakes.t34())
+        self.assertEqual(t34['fieldModifications']['exists'], False)
+
+    def test_full_depot_and_balances(self):
+        document = fakes.sample_export()
+        depot = document['depot']
+        # only owned shells; an id the client cannot resolve is kept with its count
+        self.assertEqual([(s['name'], s['count']) for s in depot['shells']], [(None, 5), ('Pzgr. 39/43', 120)])
+        self.assertEqual(depot['shells'][1]['type'], 'ARMOR_PIERCING')
+        self.assertEqual(depot['crewBooks'][0]['count'], 4)
+        self.assertEqual((depot['reserves'][0]['name'], depot['reserves'][0]['count']), ('+50 % Erfahrung', 7))
+        self.assertEqual(depot['blueprints'], {'universal': 42, 'national': {'germany': 12, 'ussr': 3}})
+        self.assertEqual(document['balances']['bonds'], 9100)
+        self.assertEqual(document['balances']['premiumExpiresAt'], 1800000000)
+        self.assertEqual(document['dismissed'][0]['name'], 'Fritz Lang')
 
     def test_barracks_and_depot(self):
         self.assertEqual(self.document['barracks'][0]['name'], 'Hans Müller')
