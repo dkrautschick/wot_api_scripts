@@ -1,0 +1,2062 @@
+{
+ "account": {
+  "databaseID": 500123,
+  "name": "Tester"
+ },
+ "barracks": [
+  {
+   "bonusSkills": {},
+   "currentVehicleSkillsEfficiency": null,
+   "freeXP": 1234,
+   "invID": 99,
+   "isFemale": false,
+   "isInTank": false,
+   "name": "Hans M\u00fcller",
+   "nation": null,
+   "nativeVehicle": {
+    "intCD": 5377,
+    "name": "Tiger I",
+    "shortName": "Tiger I"
+   },
+   "newSkillLastLevel": 0,
+   "newSkillsCount": 0,
+   "rank": "Leutnant",
+   "role": "loader",
+   "roleLevel": 100,
+   "roleName": "Loader",
+   "skills": [
+    {
+     "isActive": true,
+     "isFree": false,
+     "isRelevant": true,
+     "level": 100,
+     "name": "Sicheres Verstauen",
+     "tag": "loader_pedant"
+    }
+   ],
+   "skillsEfficiency": 1.0,
+   "totalXP": 987654,
+   "vehicleInvID": -1
+  }
+ ],
+ "client": {
+  "language": "de",
+  "realm": "EU",
+  "version": "v.2.4.2.1 #1011"
+ },
+ "depot": {
+  "consumables": [
+   {
+    "count": 12,
+    "intCD": 33,
+    "name": "Handfeuerl\u00f6scher",
+    "tag": "handExtinguishers"
+   }
+  ],
+  "directives": [],
+  "equipment": [
+   {
+    "categories": [],
+    "count": 3,
+    "intCD": 5,
+    "kind": "regular",
+    "level": 1,
+    "name": "Tarnnetz",
+    "tag": "camouflageNet"
+   }
+  ]
+ },
+ "errors": [],
+ "exportedAt": 1796303958,
+ "mod": {
+  "name": "wot_toolset.garage_export",
+  "version": "1.0.0"
+ },
+ "schema": 1,
+ "source": "client",
+ "vehicles": [
+  {
+   "consumables": {
+    "active": 0,
+    "installed": [
+     null,
+     null,
+     null
+    ],
+    "setups": [
+     [
+      null,
+      null,
+      null
+     ]
+    ]
+   },
+   "crew": [
+    {
+     "roles": [
+      "commander"
+     ],
+     "slot": 0,
+     "tankman": null
+    },
+    {
+     "roles": [
+      "gunner"
+     ],
+     "slot": 1,
+     "tankman": null
+    },
+    {
+     "roles": [
+      "driver"
+     ],
+     "slot": 2,
+     "tankman": {
+      "bonusSkills": {},
+      "currentVehicleSkillsEfficiency": 0.75,
+      "freeXP": 1234,
+      "invID": 21,
+      "isFemale": false,
+      "isInTank": true,
+      "name": "Iwan Petrow",
+      "nation": null,
+      "nativeVehicle": {
+       "intCD": 1,
+       "name": "T-34",
+       "shortName": "T-34"
+      },
+      "newSkillLastLevel": 0,
+      "newSkillsCount": 0,
+      "rank": "Leutnant",
+      "role": "driver",
+      "roleLevel": 100,
+      "roleName": "Driver",
+      "skills": [
+       {
+        "isActive": true,
+        "isFree": false,
+        "isRelevant": true,
+        "level": 12,
+        "name": "Kupplungsmeister",
+        "tag": "driver_virtuoso"
+       }
+      ],
+      "skillsEfficiency": 0.75,
+      "totalXP": 987654,
+      "vehicleInvID": 7
+     }
+    },
+    {
+     "roles": [
+      "loader",
+      "radioman"
+     ],
+     "slot": 3,
+     "tankman": null
+    }
+   ],
+   "directives": {
+    "active": 0,
+    "installed": [
+     null
+    ],
+    "setups": [
+     [
+      null
+     ]
+    ]
+   },
+   "equipment": {
+    "active": 0,
+    "installed": [
+     null,
+     null
+    ],
+    "setups": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "equipmentSlots": [
+    {
+     "categories": [],
+     "isDynamic": false
+    },
+    {
+     "categories": [],
+     "isDynamic": false
+    }
+   ],
+   "intCD": 3649,
+   "invID": 3,
+   "isCrewFull": false,
+   "isElite": false,
+   "isFavorite": false,
+   "isPremium": false,
+   "isRented": false,
+   "modules": {
+    "chassis": {
+     "intCD": 54,
+     "level": 5,
+     "name": "T-34 mod. 1943",
+     "tag": "T-34_mod_1943"
+    },
+    "engine": {
+     "intCD": 53,
+     "level": 6,
+     "name": "W-2-34",
+     "tag": "V-2-34"
+    },
+    "gun": {
+     "intCD": 51,
+     "level": 5,
+     "name": "76 mm S-54",
+     "tag": "_76mm_S-54"
+    },
+    "radio": {
+     "intCD": 55,
+     "level": 4,
+     "name": "9R",
+     "tag": "_9R"
+    },
+    "turret": {
+     "intCD": 52,
+     "level": 5,
+     "name": "T-34 mod. 1942",
+     "tag": "T-34_mod_1942"
+    }
+   },
+   "name": "Bat.-Ch\u00e2tillon 155 58",
+   "nation": "france",
+   "role": "role_MT_universal",
+   "shells": {
+    "active": 0,
+    "installed": [],
+    "setups": [
+     []
+    ]
+   },
+   "shortName": "Bat.-Ch\u00e2tillon 155 58",
+   "stats": {
+    "avgDamage": 1234.5,
+    "avgXP": 678.9,
+    "battles": 200,
+    "markOfMastery": null,
+    "marksOnGun": null,
+    "wins": 110
+   },
+   "tag": "france:F16_Bat_Chatillon155_58",
+   "tier": 10,
+   "type": "SPG",
+   "xp": 0
+  },
+  {
+   "consumables": {
+    "active": 0,
+    "installed": [
+     {
+      "intCD": 31,
+      "name": "Kleiner Reparaturkasten",
+      "tag": "smallRepairkit"
+     },
+     {
+      "intCD": 32,
+      "name": "Kleiner Verbandkasten",
+      "tag": "smallMedkit"
+     },
+     null
+    ],
+    "setups": [
+     [
+      {
+       "intCD": 31,
+       "name": "Kleiner Reparaturkasten",
+       "tag": "smallRepairkit"
+      },
+      {
+       "intCD": 32,
+       "name": "Kleiner Verbandkasten",
+       "tag": "smallMedkit"
+      },
+      null
+     ]
+    ]
+   },
+   "crew": [
+    {
+     "roles": [
+      "commander",
+      "radioman"
+     ],
+     "slot": 0,
+     "tankman": {
+      "bonusSkills": {
+       "radioman": [
+        {
+         "isActive": true,
+         "isFree": false,
+         "isRelevant": true,
+         "level": 40,
+         "name": "Funkpeilung",
+         "tag": "radioman_finder"
+        },
+        null
+       ]
+      },
+      "currentVehicleSkillsEfficiency": 1.0,
+      "freeXP": 1234,
+      "invID": 11,
+      "isFemale": false,
+      "isInTank": true,
+      "name": "Otto B\u00e4cker",
+      "nation": null,
+      "nativeVehicle": {
+       "intCD": 5377,
+       "name": "Tiger I",
+       "shortName": "Tiger I"
+      },
+      "newSkillLastLevel": 0,
+      "newSkillsCount": 0,
+      "rank": "Leutnant",
+      "role": "commander",
+      "roleLevel": 100,
+      "roleName": "Commander",
+      "skills": [
+       {
+        "isActive": true,
+        "isFree": true,
+        "isRelevant": true,
+        "level": 100,
+        "name": "Sechster Sinn",
+        "tag": "commander_sixthSense"
+       },
+       {
+        "isActive": true,
+        "isFree": false,
+        "isRelevant": true,
+        "level": 63,
+        "name": "Waffenbr\u00fcder",
+        "tag": "brotherhood"
+       }
+      ],
+      "skillsEfficiency": 1.0,
+      "totalXP": 987654,
+      "vehicleInvID": 7
+     }
+    },
+    {
+     "roles": [
+      "gunner"
+     ],
+     "slot": 1,
+     "tankman": {
+      "bonusSkills": {},
+      "currentVehicleSkillsEfficiency": 1.0,
+      "freeXP": 1234,
+      "invID": 12,
+      "isFemale": false,
+      "isInTank": true,
+      "name": "Karl Wei\u00df",
+      "nation": null,
+      "nativeVehicle": {
+       "intCD": 5377,
+       "name": "Tiger I",
+       "shortName": "Tiger I"
+      },
+      "newSkillLastLevel": 0,
+      "newSkillsCount": 0,
+      "rank": "Leutnant",
+      "role": "gunner",
+      "roleLevel": 100,
+      "roleName": "Gunner",
+      "skills": [
+       {
+        "isActive": true,
+        "isFree": false,
+        "isRelevant": true,
+        "level": 100,
+        "name": "Ruhige Hand",
+        "tag": "gunner_smoothTurret"
+       }
+      ],
+      "skillsEfficiency": 1.0,
+      "totalXP": 987654,
+      "vehicleInvID": 7
+     }
+    },
+    {
+     "roles": [
+      "driver"
+     ],
+     "slot": 2,
+     "tankman": null
+    },
+    {
+     "roles": [
+      "loader"
+     ],
+     "slot": 3,
+     "tankman": null
+    }
+   ],
+   "directives": {
+    "active": 0,
+    "installed": [
+     null
+    ],
+    "setups": [
+     [
+      null
+     ]
+    ]
+   },
+   "equipment": {
+    "active": 0,
+    "installed": [
+     {
+      "categories": [
+       "firepower"
+      ],
+      "intCD": 1,
+      "kind": "regular",
+      "level": 1,
+      "name": "Gesch\u00fctzansetzer",
+      "tag": "tankRammer"
+     },
+     {
+      "categories": [
+       "survivability"
+      ],
+      "intCD": 2,
+      "kind": "deluxe",
+      "level": 1,
+      "name": "Verbesserte L\u00fcftung",
+      "tag": "improvedVentilation"
+     },
+     {
+      "categories": [
+       "scouting"
+      ],
+      "intCD": 3,
+      "kind": "regular",
+      "level": 1,
+      "name": "Entspiegelte Optik",
+      "tag": "coatedOptics"
+     }
+    ],
+    "setups": [
+     [
+      {
+       "categories": [
+        "firepower"
+       ],
+       "intCD": 1,
+       "kind": "regular",
+       "level": 1,
+       "name": "Gesch\u00fctzansetzer",
+       "tag": "tankRammer"
+      },
+      {
+       "categories": [
+        "survivability"
+       ],
+       "intCD": 2,
+       "kind": "deluxe",
+       "level": 1,
+       "name": "Verbesserte L\u00fcftung",
+       "tag": "improvedVentilation"
+      },
+      {
+       "categories": [
+        "scouting"
+       ],
+       "intCD": 3,
+       "kind": "regular",
+       "level": 1,
+       "name": "Entspiegelte Optik",
+       "tag": "coatedOptics"
+      }
+     ],
+     [
+      {
+       "categories": [
+        "firepower"
+       ],
+       "intCD": 1,
+       "kind": "regular",
+       "level": 1,
+       "name": "Gesch\u00fctzansetzer",
+       "tag": "tankRammer"
+      },
+      {
+       "categories": [
+        "survivability"
+       ],
+       "intCD": 4,
+       "kind": "regular",
+       "level": 1,
+       "name": "Verbesserte H\u00e4rtung",
+       "tag": "improvedConfiguration"
+      },
+      null
+     ]
+    ]
+   },
+   "equipmentSlots": [
+    {
+     "categories": [
+      "firepower"
+     ],
+     "isDynamic": false
+    },
+    {
+     "categories": [
+      "survivability"
+     ],
+     "isDynamic": false
+    },
+    {
+     "categories": [],
+     "isDynamic": false
+    }
+   ],
+   "intCD": 7169,
+   "invID": 7,
+   "isCrewFull": false,
+   "isElite": true,
+   "isFavorite": true,
+   "isPremium": false,
+   "isRented": false,
+   "modules": {
+    "chassis": {
+     "intCD": 24,
+     "level": 7,
+     "name": "Pz.Kpfw. Tiger Ausf. E",
+     "tag": "Tiger_I_2"
+    },
+    "engine": {
+     "intCD": 23,
+     "level": 8,
+     "name": "Maybach HL 230 TRM P45",
+     "tag": "Maybach_HL_230_TRM_P45"
+    },
+    "gun": {
+     "intCD": 21,
+     "level": 8,
+     "name": "8,8 cm Kw.K. 43 L/71",
+     "tag": "_88mm_KwK_43_L71"
+    },
+    "radio": {
+     "intCD": 25,
+     "level": 9,
+     "name": "FuG 12",
+     "tag": "FuG_12"
+    },
+    "turret": {
+     "intCD": 22,
+     "level": 7,
+     "name": "Pz.Kpfw. Tiger Ausf. E",
+     "tag": "Tiger_I_Turm_2"
+    }
+   },
+   "name": "IS-7",
+   "nation": "ussr",
+   "role": "role_HT_universal",
+   "shells": {
+    "active": 0,
+    "installed": [
+     {
+      "count": 60,
+      "intCD": 41,
+      "name": "Pzgr. 39/43",
+      "tag": "_88mm_PzGr_39_43",
+      "type": "ARMOR_PIERCING"
+     },
+     {
+      "count": 20,
+      "intCD": 42,
+      "name": "Pzgr. 40/43",
+      "tag": "_88mm_PzGr_40_43",
+      "type": "ARMOR_PIERCING_CR"
+     }
+    ],
+    "setups": [
+     [
+      {
+       "count": 60,
+       "intCD": 41,
+       "name": "Pzgr. 39/43",
+       "tag": "_88mm_PzGr_39_43",
+       "type": "ARMOR_PIERCING"
+      },
+      {
+       "count": 20,
+       "intCD": 42,
+       "name": "Pzgr. 40/43",
+       "tag": "_88mm_PzGr_40_43",
+       "type": "ARMOR_PIERCING_CR"
+      }
+     ]
+    ]
+   },
+   "shortName": "IS-7",
+   "stats": {
+    "avgDamage": 1234.5,
+    "avgXP": 678.9,
+    "battles": 200,
+    "markOfMastery": null,
+    "marksOnGun": null,
+    "wins": 110
+   },
+   "tag": "ussr:R45_IS-7",
+   "tier": 10,
+   "type": "heavyTank",
+   "xp": 4200
+  },
+  {
+   "consumables": {
+    "active": 0,
+    "installed": [
+     {
+      "intCD": 31,
+      "name": "Kleiner Reparaturkasten",
+      "tag": "smallRepairkit"
+     },
+     {
+      "intCD": 32,
+      "name": "Kleiner Verbandkasten",
+      "tag": "smallMedkit"
+     },
+     null
+    ],
+    "setups": [
+     [
+      {
+       "intCD": 31,
+       "name": "Kleiner Reparaturkasten",
+       "tag": "smallRepairkit"
+      },
+      {
+       "intCD": 32,
+       "name": "Kleiner Verbandkasten",
+       "tag": "smallMedkit"
+      },
+      null
+     ]
+    ]
+   },
+   "crew": [
+    {
+     "roles": [
+      "commander",
+      "radioman"
+     ],
+     "slot": 0,
+     "tankman": {
+      "bonusSkills": {
+       "radioman": [
+        {
+         "isActive": true,
+         "isFree": false,
+         "isRelevant": true,
+         "level": 40,
+         "name": "Funkpeilung",
+         "tag": "radioman_finder"
+        },
+        null
+       ]
+      },
+      "currentVehicleSkillsEfficiency": 1.0,
+      "freeXP": 1234,
+      "invID": 11,
+      "isFemale": false,
+      "isInTank": true,
+      "name": "Otto B\u00e4cker",
+      "nation": null,
+      "nativeVehicle": {
+       "intCD": 5377,
+       "name": "Tiger I",
+       "shortName": "Tiger I"
+      },
+      "newSkillLastLevel": 0,
+      "newSkillsCount": 0,
+      "rank": "Leutnant",
+      "role": "commander",
+      "roleLevel": 100,
+      "roleName": "Commander",
+      "skills": [
+       {
+        "isActive": true,
+        "isFree": true,
+        "isRelevant": true,
+        "level": 100,
+        "name": "Sechster Sinn",
+        "tag": "commander_sixthSense"
+       },
+       {
+        "isActive": true,
+        "isFree": false,
+        "isRelevant": true,
+        "level": 63,
+        "name": "Waffenbr\u00fcder",
+        "tag": "brotherhood"
+       }
+      ],
+      "skillsEfficiency": 1.0,
+      "totalXP": 987654,
+      "vehicleInvID": 7
+     }
+    },
+    {
+     "roles": [
+      "gunner"
+     ],
+     "slot": 1,
+     "tankman": {
+      "bonusSkills": {},
+      "currentVehicleSkillsEfficiency": 1.0,
+      "freeXP": 1234,
+      "invID": 12,
+      "isFemale": false,
+      "isInTank": true,
+      "name": "Karl Wei\u00df",
+      "nation": null,
+      "nativeVehicle": {
+       "intCD": 5377,
+       "name": "Tiger I",
+       "shortName": "Tiger I"
+      },
+      "newSkillLastLevel": 0,
+      "newSkillsCount": 0,
+      "rank": "Leutnant",
+      "role": "gunner",
+      "roleLevel": 100,
+      "roleName": "Gunner",
+      "skills": [
+       {
+        "isActive": true,
+        "isFree": false,
+        "isRelevant": true,
+        "level": 100,
+        "name": "Ruhige Hand",
+        "tag": "gunner_smoothTurret"
+       }
+      ],
+      "skillsEfficiency": 1.0,
+      "totalXP": 987654,
+      "vehicleInvID": 7
+     }
+    },
+    {
+     "roles": [
+      "driver"
+     ],
+     "slot": 2,
+     "tankman": null
+    },
+    {
+     "roles": [
+      "loader"
+     ],
+     "slot": 3,
+     "tankman": null
+    }
+   ],
+   "directives": {
+    "active": 0,
+    "installed": [
+     null
+    ],
+    "setups": [
+     [
+      null
+     ]
+    ]
+   },
+   "equipment": {
+    "active": 0,
+    "installed": [
+     {
+      "categories": [
+       "firepower"
+      ],
+      "intCD": 1,
+      "kind": "regular",
+      "level": 1,
+      "name": "Gesch\u00fctzansetzer",
+      "tag": "tankRammer"
+     },
+     {
+      "categories": [
+       "survivability"
+      ],
+      "intCD": 2,
+      "kind": "deluxe",
+      "level": 1,
+      "name": "Verbesserte L\u00fcftung",
+      "tag": "improvedVentilation"
+     },
+     {
+      "categories": [
+       "scouting"
+      ],
+      "intCD": 3,
+      "kind": "regular",
+      "level": 1,
+      "name": "Entspiegelte Optik",
+      "tag": "coatedOptics"
+     }
+    ],
+    "setups": [
+     [
+      {
+       "categories": [
+        "firepower"
+       ],
+       "intCD": 1,
+       "kind": "regular",
+       "level": 1,
+       "name": "Gesch\u00fctzansetzer",
+       "tag": "tankRammer"
+      },
+      {
+       "categories": [
+        "survivability"
+       ],
+       "intCD": 2,
+       "kind": "deluxe",
+       "level": 1,
+       "name": "Verbesserte L\u00fcftung",
+       "tag": "improvedVentilation"
+      },
+      {
+       "categories": [
+        "scouting"
+       ],
+       "intCD": 3,
+       "kind": "regular",
+       "level": 1,
+       "name": "Entspiegelte Optik",
+       "tag": "coatedOptics"
+      }
+     ],
+     [
+      {
+       "categories": [
+        "firepower"
+       ],
+       "intCD": 1,
+       "kind": "regular",
+       "level": 1,
+       "name": "Gesch\u00fctzansetzer",
+       "tag": "tankRammer"
+      },
+      {
+       "categories": [
+        "survivability"
+       ],
+       "intCD": 4,
+       "kind": "regular",
+       "level": 1,
+       "name": "Verbesserte H\u00e4rtung",
+       "tag": "improvedConfiguration"
+      },
+      null
+     ]
+    ]
+   },
+   "equipmentSlots": [
+    {
+     "categories": [
+      "firepower"
+     ],
+     "isDynamic": false
+    },
+    {
+     "categories": [
+      "survivability"
+     ],
+     "isDynamic": false
+    },
+    {
+     "categories": [],
+     "isDynamic": false
+    }
+   ],
+   "intCD": 11537,
+   "invID": 7,
+   "isCrewFull": false,
+   "isElite": true,
+   "isFavorite": true,
+   "isPremium": false,
+   "isRented": false,
+   "modules": {
+    "chassis": {
+     "intCD": 24,
+     "level": 7,
+     "name": "Pz.Kpfw. Tiger Ausf. E",
+     "tag": "Tiger_I_2"
+    },
+    "engine": {
+     "intCD": 23,
+     "level": 8,
+     "name": "Maybach HL 230 TRM P45",
+     "tag": "Maybach_HL_230_TRM_P45"
+    },
+    "gun": {
+     "intCD": 21,
+     "level": 8,
+     "name": "8,8 cm Kw.K. 43 L/71",
+     "tag": "_88mm_KwK_43_L71"
+    },
+    "radio": {
+     "intCD": 25,
+     "level": 9,
+     "name": "FuG 12",
+     "tag": "FuG_12"
+    },
+    "turret": {
+     "intCD": 22,
+     "level": 7,
+     "name": "Pz.Kpfw. Tiger Ausf. E",
+     "tag": "Tiger_I_Turm_2"
+    }
+   },
+   "name": "Ferdinand",
+   "nation": "germany",
+   "role": "role_HT_universal",
+   "shells": {
+    "active": 0,
+    "installed": [
+     {
+      "count": 60,
+      "intCD": 41,
+      "name": "Pzgr. 39/43",
+      "tag": "_88mm_PzGr_39_43",
+      "type": "ARMOR_PIERCING"
+     },
+     {
+      "count": 20,
+      "intCD": 42,
+      "name": "Pzgr. 40/43",
+      "tag": "_88mm_PzGr_40_43",
+      "type": "ARMOR_PIERCING_CR"
+     }
+    ],
+    "setups": [
+     [
+      {
+       "count": 60,
+       "intCD": 41,
+       "name": "Pzgr. 39/43",
+       "tag": "_88mm_PzGr_39_43",
+       "type": "ARMOR_PIERCING"
+      },
+      {
+       "count": 20,
+       "intCD": 42,
+       "name": "Pzgr. 40/43",
+       "tag": "_88mm_PzGr_40_43",
+       "type": "ARMOR_PIERCING_CR"
+      }
+     ]
+    ]
+   },
+   "shortName": "Ferdinand",
+   "stats": {
+    "avgDamage": 1234.5,
+    "avgXP": 678.9,
+    "battles": 200,
+    "markOfMastery": null,
+    "marksOnGun": null,
+    "wins": 110
+   },
+   "tag": "germany:G37_Ferdinand",
+   "tier": 8,
+   "type": "AT-SPG",
+   "xp": 4200
+  },
+  {
+   "consumables": {
+    "active": 0,
+    "installed": [
+     {
+      "intCD": 31,
+      "name": "Kleiner Reparaturkasten",
+      "tag": "smallRepairkit"
+     },
+     {
+      "intCD": 32,
+      "name": "Kleiner Verbandkasten",
+      "tag": "smallMedkit"
+     },
+     null
+    ],
+    "setups": [
+     [
+      {
+       "intCD": 31,
+       "name": "Kleiner Reparaturkasten",
+       "tag": "smallRepairkit"
+      },
+      {
+       "intCD": 32,
+       "name": "Kleiner Verbandkasten",
+       "tag": "smallMedkit"
+      },
+      null
+     ]
+    ]
+   },
+   "crew": [
+    {
+     "roles": [
+      "commander",
+      "radioman"
+     ],
+     "slot": 0,
+     "tankman": {
+      "bonusSkills": {
+       "radioman": [
+        {
+         "isActive": true,
+         "isFree": false,
+         "isRelevant": true,
+         "level": 40,
+         "name": "Funkpeilung",
+         "tag": "radioman_finder"
+        },
+        null
+       ]
+      },
+      "currentVehicleSkillsEfficiency": 1.0,
+      "freeXP": 1234,
+      "invID": 11,
+      "isFemale": false,
+      "isInTank": true,
+      "name": "Otto B\u00e4cker",
+      "nation": null,
+      "nativeVehicle": {
+       "intCD": 5377,
+       "name": "Tiger I",
+       "shortName": "Tiger I"
+      },
+      "newSkillLastLevel": 0,
+      "newSkillsCount": 0,
+      "rank": "Leutnant",
+      "role": "commander",
+      "roleLevel": 100,
+      "roleName": "Commander",
+      "skills": [
+       {
+        "isActive": true,
+        "isFree": true,
+        "isRelevant": true,
+        "level": 100,
+        "name": "Sechster Sinn",
+        "tag": "commander_sixthSense"
+       },
+       {
+        "isActive": true,
+        "isFree": false,
+        "isRelevant": true,
+        "level": 63,
+        "name": "Waffenbr\u00fcder",
+        "tag": "brotherhood"
+       }
+      ],
+      "skillsEfficiency": 1.0,
+      "totalXP": 987654,
+      "vehicleInvID": 7
+     }
+    },
+    {
+     "roles": [
+      "gunner"
+     ],
+     "slot": 1,
+     "tankman": {
+      "bonusSkills": {},
+      "currentVehicleSkillsEfficiency": 1.0,
+      "freeXP": 1234,
+      "invID": 12,
+      "isFemale": false,
+      "isInTank": true,
+      "name": "Karl Wei\u00df",
+      "nation": null,
+      "nativeVehicle": {
+       "intCD": 5377,
+       "name": "Tiger I",
+       "shortName": "Tiger I"
+      },
+      "newSkillLastLevel": 0,
+      "newSkillsCount": 0,
+      "rank": "Leutnant",
+      "role": "gunner",
+      "roleLevel": 100,
+      "roleName": "Gunner",
+      "skills": [
+       {
+        "isActive": true,
+        "isFree": false,
+        "isRelevant": true,
+        "level": 100,
+        "name": "Ruhige Hand",
+        "tag": "gunner_smoothTurret"
+       }
+      ],
+      "skillsEfficiency": 1.0,
+      "totalXP": 987654,
+      "vehicleInvID": 7
+     }
+    },
+    {
+     "roles": [
+      "driver"
+     ],
+     "slot": 2,
+     "tankman": null
+    },
+    {
+     "roles": [
+      "loader"
+     ],
+     "slot": 3,
+     "tankman": null
+    }
+   ],
+   "directives": {
+    "active": 0,
+    "installed": [
+     null
+    ],
+    "setups": [
+     [
+      null
+     ]
+    ]
+   },
+   "equipment": {
+    "active": 0,
+    "installed": [
+     {
+      "categories": [
+       "firepower"
+      ],
+      "intCD": 1,
+      "kind": "regular",
+      "level": 1,
+      "name": "Gesch\u00fctzansetzer",
+      "tag": "tankRammer"
+     },
+     {
+      "categories": [
+       "survivability"
+      ],
+      "intCD": 2,
+      "kind": "deluxe",
+      "level": 1,
+      "name": "Verbesserte L\u00fcftung",
+      "tag": "improvedVentilation"
+     },
+     {
+      "categories": [
+       "scouting"
+      ],
+      "intCD": 3,
+      "kind": "regular",
+      "level": 1,
+      "name": "Entspiegelte Optik",
+      "tag": "coatedOptics"
+     }
+    ],
+    "setups": [
+     [
+      {
+       "categories": [
+        "firepower"
+       ],
+       "intCD": 1,
+       "kind": "regular",
+       "level": 1,
+       "name": "Gesch\u00fctzansetzer",
+       "tag": "tankRammer"
+      },
+      {
+       "categories": [
+        "survivability"
+       ],
+       "intCD": 2,
+       "kind": "deluxe",
+       "level": 1,
+       "name": "Verbesserte L\u00fcftung",
+       "tag": "improvedVentilation"
+      },
+      {
+       "categories": [
+        "scouting"
+       ],
+       "intCD": 3,
+       "kind": "regular",
+       "level": 1,
+       "name": "Entspiegelte Optik",
+       "tag": "coatedOptics"
+      }
+     ],
+     [
+      {
+       "categories": [
+        "firepower"
+       ],
+       "intCD": 1,
+       "kind": "regular",
+       "level": 1,
+       "name": "Gesch\u00fctzansetzer",
+       "tag": "tankRammer"
+      },
+      {
+       "categories": [
+        "survivability"
+       ],
+       "intCD": 4,
+       "kind": "regular",
+       "level": 1,
+       "name": "Verbesserte H\u00e4rtung",
+       "tag": "improvedConfiguration"
+      },
+      null
+     ]
+    ]
+   },
+   "equipmentSlots": [
+    {
+     "categories": [
+      "firepower"
+     ],
+     "isDynamic": false
+    },
+    {
+     "categories": [
+      "survivability"
+     ],
+     "isDynamic": false
+    },
+    {
+     "categories": [],
+     "isDynamic": false
+    }
+   ],
+   "intCD": 52225,
+   "invID": 7,
+   "isCrewFull": false,
+   "isElite": true,
+   "isFavorite": true,
+   "isPremium": true,
+   "isRented": false,
+   "modules": {
+    "chassis": {
+     "intCD": 24,
+     "level": 7,
+     "name": "Pz.Kpfw. Tiger Ausf. E",
+     "tag": "Tiger_I_2"
+    },
+    "engine": {
+     "intCD": 23,
+     "level": 8,
+     "name": "Maybach HL 230 TRM P45",
+     "tag": "Maybach_HL_230_TRM_P45"
+    },
+    "gun": {
+     "intCD": 21,
+     "level": 8,
+     "name": "8,8 cm Kw.K. 43 L/71",
+     "tag": "_88mm_KwK_43_L71"
+    },
+    "radio": {
+     "intCD": 25,
+     "level": 9,
+     "name": "FuG 12",
+     "tag": "FuG_12"
+    },
+    "turret": {
+     "intCD": 22,
+     "level": 7,
+     "name": "Pz.Kpfw. Tiger Ausf. E",
+     "tag": "Tiger_I_Turm_2"
+    }
+   },
+   "name": "L\u00f6we",
+   "nation": "germany",
+   "role": "role_HT_universal",
+   "shells": {
+    "active": 0,
+    "installed": [
+     {
+      "count": 60,
+      "intCD": 41,
+      "name": "Pzgr. 39/43",
+      "tag": "_88mm_PzGr_39_43",
+      "type": "ARMOR_PIERCING"
+     },
+     {
+      "count": 20,
+      "intCD": 42,
+      "name": "Pzgr. 40/43",
+      "tag": "_88mm_PzGr_40_43",
+      "type": "ARMOR_PIERCING_CR"
+     }
+    ],
+    "setups": [
+     [
+      {
+       "count": 60,
+       "intCD": 41,
+       "name": "Pzgr. 39/43",
+       "tag": "_88mm_PzGr_39_43",
+       "type": "ARMOR_PIERCING"
+      },
+      {
+       "count": 20,
+       "intCD": 42,
+       "name": "Pzgr. 40/43",
+       "tag": "_88mm_PzGr_40_43",
+       "type": "ARMOR_PIERCING_CR"
+      }
+     ]
+    ]
+   },
+   "shortName": "L\u00f6we",
+   "stats": {
+    "avgDamage": 1234.5,
+    "avgXP": 678.9,
+    "battles": 200,
+    "markOfMastery": null,
+    "marksOnGun": null,
+    "wins": 110
+   },
+   "tag": "germany:G51_Lowe",
+   "tier": 8,
+   "type": "heavyTank",
+   "xp": 4200
+  },
+  {
+   "consumables": {
+    "active": 0,
+    "installed": [
+     {
+      "intCD": 31,
+      "name": "Kleiner Reparaturkasten",
+      "tag": "smallRepairkit"
+     },
+     {
+      "intCD": 32,
+      "name": "Kleiner Verbandkasten",
+      "tag": "smallMedkit"
+     },
+     null
+    ],
+    "setups": [
+     [
+      {
+       "intCD": 31,
+       "name": "Kleiner Reparaturkasten",
+       "tag": "smallRepairkit"
+      },
+      {
+       "intCD": 32,
+       "name": "Kleiner Verbandkasten",
+       "tag": "smallMedkit"
+      },
+      null
+     ]
+    ]
+   },
+   "crew": [
+    {
+     "roles": [
+      "commander",
+      "radioman"
+     ],
+     "slot": 0,
+     "tankman": {
+      "bonusSkills": {
+       "radioman": [
+        {
+         "isActive": true,
+         "isFree": false,
+         "isRelevant": true,
+         "level": 40,
+         "name": "Funkpeilung",
+         "tag": "radioman_finder"
+        },
+        null
+       ]
+      },
+      "currentVehicleSkillsEfficiency": 1.0,
+      "freeXP": 1234,
+      "invID": 11,
+      "isFemale": false,
+      "isInTank": true,
+      "name": "Otto B\u00e4cker",
+      "nation": null,
+      "nativeVehicle": {
+       "intCD": 5377,
+       "name": "Tiger I",
+       "shortName": "Tiger I"
+      },
+      "newSkillLastLevel": 0,
+      "newSkillsCount": 0,
+      "rank": "Leutnant",
+      "role": "commander",
+      "roleLevel": 100,
+      "roleName": "Commander",
+      "skills": [
+       {
+        "isActive": true,
+        "isFree": true,
+        "isRelevant": true,
+        "level": 100,
+        "name": "Sechster Sinn",
+        "tag": "commander_sixthSense"
+       },
+       {
+        "isActive": true,
+        "isFree": false,
+        "isRelevant": true,
+        "level": 63,
+        "name": "Waffenbr\u00fcder",
+        "tag": "brotherhood"
+       }
+      ],
+      "skillsEfficiency": 1.0,
+      "totalXP": 987654,
+      "vehicleInvID": 7
+     }
+    },
+    {
+     "roles": [
+      "gunner"
+     ],
+     "slot": 1,
+     "tankman": {
+      "bonusSkills": {},
+      "currentVehicleSkillsEfficiency": 1.0,
+      "freeXP": 1234,
+      "invID": 12,
+      "isFemale": false,
+      "isInTank": true,
+      "name": "Karl Wei\u00df",
+      "nation": null,
+      "nativeVehicle": {
+       "intCD": 5377,
+       "name": "Tiger I",
+       "shortName": "Tiger I"
+      },
+      "newSkillLastLevel": 0,
+      "newSkillsCount": 0,
+      "rank": "Leutnant",
+      "role": "gunner",
+      "roleLevel": 100,
+      "roleName": "Gunner",
+      "skills": [
+       {
+        "isActive": true,
+        "isFree": false,
+        "isRelevant": true,
+        "level": 100,
+        "name": "Ruhige Hand",
+        "tag": "gunner_smoothTurret"
+       }
+      ],
+      "skillsEfficiency": 1.0,
+      "totalXP": 987654,
+      "vehicleInvID": 7
+     }
+    },
+    {
+     "roles": [
+      "driver"
+     ],
+     "slot": 2,
+     "tankman": null
+    },
+    {
+     "roles": [
+      "loader"
+     ],
+     "slot": 3,
+     "tankman": null
+    }
+   ],
+   "directives": {
+    "active": 0,
+    "installed": [
+     null
+    ],
+    "setups": [
+     [
+      null
+     ]
+    ]
+   },
+   "equipment": {
+    "active": 0,
+    "installed": [
+     {
+      "categories": [
+       "firepower"
+      ],
+      "intCD": 1,
+      "kind": "regular",
+      "level": 1,
+      "name": "Gesch\u00fctzansetzer",
+      "tag": "tankRammer"
+     },
+     {
+      "categories": [
+       "survivability"
+      ],
+      "intCD": 2,
+      "kind": "deluxe",
+      "level": 1,
+      "name": "Verbesserte L\u00fcftung",
+      "tag": "improvedVentilation"
+     },
+     {
+      "categories": [
+       "scouting"
+      ],
+      "intCD": 3,
+      "kind": "regular",
+      "level": 1,
+      "name": "Entspiegelte Optik",
+      "tag": "coatedOptics"
+     }
+    ],
+    "setups": [
+     [
+      {
+       "categories": [
+        "firepower"
+       ],
+       "intCD": 1,
+       "kind": "regular",
+       "level": 1,
+       "name": "Gesch\u00fctzansetzer",
+       "tag": "tankRammer"
+      },
+      {
+       "categories": [
+        "survivability"
+       ],
+       "intCD": 2,
+       "kind": "deluxe",
+       "level": 1,
+       "name": "Verbesserte L\u00fcftung",
+       "tag": "improvedVentilation"
+      },
+      {
+       "categories": [
+        "scouting"
+       ],
+       "intCD": 3,
+       "kind": "regular",
+       "level": 1,
+       "name": "Entspiegelte Optik",
+       "tag": "coatedOptics"
+      }
+     ],
+     [
+      {
+       "categories": [
+        "firepower"
+       ],
+       "intCD": 1,
+       "kind": "regular",
+       "level": 1,
+       "name": "Gesch\u00fctzansetzer",
+       "tag": "tankRammer"
+      },
+      {
+       "categories": [
+        "survivability"
+       ],
+       "intCD": 4,
+       "kind": "regular",
+       "level": 1,
+       "name": "Verbesserte H\u00e4rtung",
+       "tag": "improvedConfiguration"
+      },
+      null
+     ]
+    ]
+   },
+   "equipmentSlots": [
+    {
+     "categories": [
+      "firepower"
+     ],
+     "isDynamic": false
+    },
+    {
+     "categories": [
+      "survivability"
+     ],
+     "isDynamic": false
+    },
+    {
+     "categories": [],
+     "isDynamic": false
+    }
+   ],
+   "intCD": 5377,
+   "invID": 7,
+   "isCrewFull": false,
+   "isElite": true,
+   "isFavorite": true,
+   "isPremium": false,
+   "isRented": false,
+   "modules": {
+    "chassis": {
+     "intCD": 24,
+     "level": 7,
+     "name": "Pz.Kpfw. Tiger Ausf. E",
+     "tag": "Tiger_I_2"
+    },
+    "engine": {
+     "intCD": 23,
+     "level": 8,
+     "name": "Maybach HL 230 TRM P45",
+     "tag": "Maybach_HL_230_TRM_P45"
+    },
+    "gun": {
+     "intCD": 21,
+     "level": 8,
+     "name": "8,8 cm Kw.K. 43 L/71",
+     "tag": "_88mm_KwK_43_L71"
+    },
+    "radio": {
+     "intCD": 25,
+     "level": 9,
+     "name": "FuG 12",
+     "tag": "FuG_12"
+    },
+    "turret": {
+     "intCD": 22,
+     "level": 7,
+     "name": "Pz.Kpfw. Tiger Ausf. E",
+     "tag": "Tiger_I_Turm_2"
+    }
+   },
+   "name": "Tiger I",
+   "nation": "germany",
+   "role": "role_HT_universal",
+   "shells": {
+    "active": 0,
+    "installed": [
+     {
+      "count": 60,
+      "intCD": 41,
+      "name": "Pzgr. 39/43",
+      "tag": "_88mm_PzGr_39_43",
+      "type": "ARMOR_PIERCING"
+     },
+     {
+      "count": 20,
+      "intCD": 42,
+      "name": "Pzgr. 40/43",
+      "tag": "_88mm_PzGr_40_43",
+      "type": "ARMOR_PIERCING_CR"
+     }
+    ],
+    "setups": [
+     [
+      {
+       "count": 60,
+       "intCD": 41,
+       "name": "Pzgr. 39/43",
+       "tag": "_88mm_PzGr_39_43",
+       "type": "ARMOR_PIERCING"
+      },
+      {
+       "count": 20,
+       "intCD": 42,
+       "name": "Pzgr. 40/43",
+       "tag": "_88mm_PzGr_40_43",
+       "type": "ARMOR_PIERCING_CR"
+      }
+     ]
+    ]
+   },
+   "shortName": "Tiger I",
+   "stats": {
+    "avgDamage": 1234.5,
+    "avgXP": 678.9,
+    "battles": 200,
+    "markOfMastery": null,
+    "marksOnGun": null,
+    "wins": 110
+   },
+   "tag": "germany:G04_PzVI_Tiger_I",
+   "tier": 7,
+   "type": "heavyTank",
+   "xp": 4200
+  },
+  {
+   "consumables": {
+    "active": 0,
+    "installed": [
+     null,
+     null,
+     null
+    ],
+    "setups": [
+     [
+      null,
+      null,
+      null
+     ]
+    ]
+   },
+   "crew": [
+    {
+     "roles": [
+      "commander"
+     ],
+     "slot": 0,
+     "tankman": null
+    },
+    {
+     "roles": [
+      "gunner"
+     ],
+     "slot": 1,
+     "tankman": null
+    },
+    {
+     "roles": [
+      "driver"
+     ],
+     "slot": 2,
+     "tankman": {
+      "bonusSkills": {},
+      "currentVehicleSkillsEfficiency": 0.75,
+      "freeXP": 1234,
+      "invID": 21,
+      "isFemale": false,
+      "isInTank": true,
+      "name": "Iwan Petrow",
+      "nation": null,
+      "nativeVehicle": {
+       "intCD": 1,
+       "name": "T-34",
+       "shortName": "T-34"
+      },
+      "newSkillLastLevel": 0,
+      "newSkillsCount": 0,
+      "rank": "Leutnant",
+      "role": "driver",
+      "roleLevel": 100,
+      "roleName": "Driver",
+      "skills": [
+       {
+        "isActive": true,
+        "isFree": false,
+        "isRelevant": true,
+        "level": 12,
+        "name": "Kupplungsmeister",
+        "tag": "driver_virtuoso"
+       }
+      ],
+      "skillsEfficiency": 0.75,
+      "totalXP": 987654,
+      "vehicleInvID": 7
+     }
+    },
+    {
+     "roles": [
+      "loader",
+      "radioman"
+     ],
+     "slot": 3,
+     "tankman": null
+    }
+   ],
+   "directives": {
+    "active": 0,
+    "installed": [
+     null
+    ],
+    "setups": [
+     [
+      null
+     ]
+    ]
+   },
+   "equipment": {
+    "active": 0,
+    "installed": [
+     null,
+     null
+    ],
+    "setups": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "equipmentSlots": [
+    {
+     "categories": [],
+     "isDynamic": false
+    },
+    {
+     "categories": [],
+     "isDynamic": false
+    }
+   ],
+   "intCD": 2849,
+   "invID": 3,
+   "isCrewFull": false,
+   "isElite": false,
+   "isFavorite": false,
+   "isPremium": false,
+   "isRented": false,
+   "modules": {
+    "chassis": {
+     "intCD": 54,
+     "level": 5,
+     "name": "T-34 mod. 1943",
+     "tag": "T-34_mod_1943"
+    },
+    "engine": {
+     "intCD": 53,
+     "level": 6,
+     "name": "W-2-34",
+     "tag": "V-2-34"
+    },
+    "gun": {
+     "intCD": 51,
+     "level": 5,
+     "name": "76 mm S-54",
+     "tag": "_76mm_S-54"
+    },
+    "radio": {
+     "intCD": 55,
+     "level": 4,
+     "name": "9R",
+     "tag": "_9R"
+    },
+    "turret": {
+     "intCD": 52,
+     "level": 5,
+     "name": "T-34 mod. 1942",
+     "tag": "T-34_mod_1942"
+    }
+   },
+   "name": "M24 Chaffee",
+   "nation": "usa",
+   "role": "role_MT_universal",
+   "shells": {
+    "active": 0,
+    "installed": [],
+    "setups": [
+     []
+    ]
+   },
+   "shortName": "M24 Chaffee",
+   "stats": {
+    "avgDamage": 1234.5,
+    "avgXP": 678.9,
+    "battles": 200,
+    "markOfMastery": null,
+    "marksOnGun": null,
+    "wins": 110
+   },
+   "tag": "usa:A34_M24_Chaffee",
+   "tier": 5,
+   "type": "lightTank",
+   "xp": 0
+  },
+  {
+   "consumables": {
+    "active": 0,
+    "installed": [
+     null,
+     null,
+     null
+    ],
+    "setups": [
+     [
+      null,
+      null,
+      null
+     ]
+    ]
+   },
+   "crew": [
+    {
+     "roles": [
+      "commander"
+     ],
+     "slot": 0,
+     "tankman": null
+    },
+    {
+     "roles": [
+      "gunner"
+     ],
+     "slot": 1,
+     "tankman": null
+    },
+    {
+     "roles": [
+      "driver"
+     ],
+     "slot": 2,
+     "tankman": {
+      "bonusSkills": {},
+      "currentVehicleSkillsEfficiency": 0.75,
+      "freeXP": 1234,
+      "invID": 21,
+      "isFemale": false,
+      "isInTank": true,
+      "name": "Iwan Petrow",
+      "nation": null,
+      "nativeVehicle": {
+       "intCD": 1,
+       "name": "T-34",
+       "shortName": "T-34"
+      },
+      "newSkillLastLevel": 0,
+      "newSkillsCount": 0,
+      "rank": "Leutnant",
+      "role": "driver",
+      "roleLevel": 100,
+      "roleName": "Driver",
+      "skills": [
+       {
+        "isActive": true,
+        "isFree": false,
+        "isRelevant": true,
+        "level": 12,
+        "name": "Kupplungsmeister",
+        "tag": "driver_virtuoso"
+       }
+      ],
+      "skillsEfficiency": 0.75,
+      "totalXP": 987654,
+      "vehicleInvID": 7
+     }
+    },
+    {
+     "roles": [
+      "loader",
+      "radioman"
+     ],
+     "slot": 3,
+     "tankman": null
+    }
+   ],
+   "directives": {
+    "active": 0,
+    "installed": [
+     null
+    ],
+    "setups": [
+     [
+      null
+     ]
+    ]
+   },
+   "equipment": {
+    "active": 0,
+    "installed": [
+     null,
+     null
+    ],
+    "setups": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "equipmentSlots": [
+    {
+     "categories": [],
+     "isDynamic": false
+    },
+    {
+     "categories": [],
+     "isDynamic": false
+    }
+   ],
+   "intCD": 1,
+   "invID": 3,
+   "isCrewFull": false,
+   "isElite": false,
+   "isFavorite": false,
+   "isPremium": false,
+   "isRented": false,
+   "modules": {
+    "chassis": {
+     "intCD": 54,
+     "level": 5,
+     "name": "T-34 mod. 1943",
+     "tag": "T-34_mod_1943"
+    },
+    "engine": {
+     "intCD": 53,
+     "level": 6,
+     "name": "W-2-34",
+     "tag": "V-2-34"
+    },
+    "gun": {
+     "intCD": 51,
+     "level": 5,
+     "name": "76 mm S-54",
+     "tag": "_76mm_S-54"
+    },
+    "radio": {
+     "intCD": 55,
+     "level": 4,
+     "name": "9R",
+     "tag": "_9R"
+    },
+    "turret": {
+     "intCD": 52,
+     "level": 5,
+     "name": "T-34 mod. 1942",
+     "tag": "T-34_mod_1942"
+    }
+   },
+   "name": "T-34",
+   "nation": "ussr",
+   "role": "role_MT_universal",
+   "shells": {
+    "active": 0,
+    "installed": [],
+    "setups": [
+     []
+    ]
+   },
+   "shortName": "T-34",
+   "stats": {
+    "avgDamage": 1234.5,
+    "avgXP": 678.9,
+    "battles": 200,
+    "markOfMastery": null,
+    "marksOnGun": null,
+    "wins": 110
+   },
+   "tag": "ussr:R04_T-34",
+   "tier": 5,
+   "type": "mediumTank",
+   "xp": 0
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+build/
+dist/
+*.egg-info/
+.venv/
+# Niemals einchecken: Zugangsschlüssel und eigene Garagendaten
+token.json
+settings.json
+garage_export_*.json
+garage_api_*.json

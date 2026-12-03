@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WoT-Garage</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="kopf">
+  <h1>Garage</h1>
+  <p class="konto" id="konto"></p>
+  <nav class="reiter" aria-label="Ansichten">
+    <button type="button" data-ansicht="panzer" aria-pressed="true">Panzer</button>
+    <button type="button" data-ansicht="besatzung" aria-pressed="false">Besatzung</button>
+    <button type="button" data-ansicht="depot" aria-pressed="false">Depot</button>
+    <button type="button" data-ansicht="einstellungen" aria-pressed="false">Einstellungen</button>
+  </nav>
+</header>
+
+<section class="quellen" aria-label="Datenquellen">
+  <div class="quelle" id="quelle-api">
+    <span class="lampe" aria-hidden="true"></span>
+    <div>
+      <strong>Wargaming-API</strong>
+      <span class="stand" id="api-stand">noch nicht geladen</span>
+    </div>
+    <button type="button" id="api-laden">Aus API laden</button>
+  </div>
+  <div class="quelle" id="quelle-client">
+    <span class="lampe" aria-hidden="true"></span>
+    <div>
+      <strong>Spielclient</strong>
+      <span class="stand" id="client-stand">kein Export gefunden</span>
+    </div>
+    <button type="button" id="client-laden">Export neu einlesen</button>
+  </div>
+  <div class="ausgabe">
+    <a href="/export/panzer.csv" download>Panzer als CSV</a>
+    <a href="/export/besatzung.csv" download>Besatzung als CSV</a>
+    <a href="/export/garage.json" download>Alles als JSON</a>
+  </div>
+</section>
+
+<p class="meldung" id="meldung" role="status" hidden></p>
+
+<main>
+  <section id="ansicht-panzer" class="ansicht">
+    <form class="filter" id="filter" autocomplete="off">
+      <label>Suche <input type="search" id="f-suche" placeholder="Panzer, Ausrüstung, Vorteil"></label>
+      <label>Nation <select id="f-nation"><option value="">alle</option></select></label>
+      <label>Stufe <select id="f-stufe"><option value="">alle</option></select></label>
+      <label>Typ <select id="f-typ"><option value="">alle</option></select></label>
+      <label class="haken"><input type="checkbox" id="f-premium"> nur Premium</label>
+      <span class="anzahl" id="anzahl"></span>
+    </form>
+    <div class="geteilt">
+      <div class="tabellenrahmen">
+        <table id="panzertabelle">
+          <thead>
+            <tr>
+              <th scope="col" data-sort="tier" class="zahl">Stufe</th>
+              <th scope="col" data-sort="nation">Nation</th>
+              <th scope="col" data-sort="name">Panzer</th>
+              <th scope="col" data-sort="type">Typ</th>
+              <th scope="col" data-sort="battles" class="zahl">Gefechte</th>
+              <th scope="col" data-sort="winRate" class="zahl">Siegrate</th>
+              <th scope="col">Ausrüstung</th>
+              <th scope="col" data-sort="perks">Besatzung</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div class="leer" id="leer" hidden></div>
+      </div>
+      <aside class="detail" id="detail" aria-live="polite" hidden></aside>
+    </div>
+  </section>
+
+  <section id="ansicht-besatzung" class="ansicht" hidden>
+    <form class="filter" autocomplete="off">
+      <label>Suche <input type="search" id="b-suche" placeholder="Name, Panzer, Vorteil"></label>
+      <label class="haken"><input type="checkbox" id="b-kaserne"> nur Kaserne</label>
+      <span class="anzahl" id="b-anzahl"></span>
+    </form>
+    <div class="tabellenrahmen">
+      <table id="besatzungstabelle">
+        <thead>
+          <tr>
+            <th scope="col">Panzer</th>
+            <th scope="col">Funktion</th>
+            <th scope="col">Name</th>
+            <th scope="col" class="zahl">Wirkung</th>
+            <th scope="col">Vorteile</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <div class="leer" id="b-leer" hidden></div>
+    </div>
+  </section>
+
+  <section id="ansicht-depot" class="ansicht" hidden>
+    <div class="depot" id="depot"></div>
+  </section>
+
+  <section id="ansicht-einstellungen" class="ansicht" hidden>
+    <div class="einstellungen">
+      <form id="einstellungen-form" autocomplete="off">
+        <h2>Wargaming-API</h2>
+        <label>Application ID
+          <input type="text" id="e-appid" spellcheck="false">
+        </label>
+        <p class="hinweis">Die ID bekommst du auf developers.wargaming.net unter „My Applications“.
+          Lege dort eine Anwendung vom Typ „Standalone“ an.</p>
+        <label>Region <select id="e-region"></select></label>
+        <label>Sprache der Panzernamen <select id="e-sprache"></select></label>
+        <h2>Spielclient</h2>
+        <label>Export-Datei des Mods
+          <input type="text" id="e-export" spellcheck="false" placeholder="leer lassen: automatisch suchen">
+        </label>
+        <p class="hinweis" id="e-suchorte"></p>
+        <label>Spielordner
+          <input type="text" id="e-spiel" spellcheck="false" placeholder="z. B. C:\Games\World_of_Tanks_EU">
+        </label>
+        <button type="submit">Einstellungen speichern</button>
+      </form>
+
+      <div class="anmeldung">
+        <h2>Anmeldung</h2>
+        <p id="anmeldestatus"></p>
+        <p>
+          <a class="knopf" id="anmelden" href="/auth/start">Bei Wargaming anmelden</a>
+          <button type="button" id="abmelden" hidden>Abmelden</button>
+        </p>
+        <p class="hinweis">Die Anmeldung läuft über die Wargaming-Seite. Dein Passwort sieht dieses Programm nie;
+          es erhält nur einen Zugangsschlüssel, der zwei Wochen gilt und auf diesem Rechner gespeichert wird.</p>
+        <details>
+          <summary>Zugangsschlüssel von Hand eintragen</summary>
+          <form id="token-form" autocomplete="off">
+            <label>access_token
+              <input type="password" id="e-token" spellcheck="false">
+            </label>
+            <button type="submit">Zugangsschlüssel prüfen und speichern</button>
+          </form>
+          <p class="hinweis">Nur nötig, wenn die Weiterleitung nach der Anmeldung nicht funktioniert.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
