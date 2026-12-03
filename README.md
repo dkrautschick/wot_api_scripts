@@ -190,8 +190,10 @@ Quellen zusammengeführt.
   CSV-Export, Web-Server, Mod-Export und Paketbau ab
   (`python -m unittest discover -s tests`).
 - Die Oberfläche wurde mit Beispieldaten im Browser durchgeklickt.
-- **Nicht** geprüft werden konnte bisher: der Mod im laufenden Spiel, der
-  Bau des Pakets mit Python 2.7 und Aufrufe gegen die echte Wargaming-API.
+- Der Workflow „Mod bauen“ kompiliert und packt den Mod mit Python 2.7 und
+  lässt die Mod-Tests dort laufen.
+- **Nicht** geprüft werden konnte bisher: der Mod im laufenden Spiel und
+  der vollständige Ablauf gegen die echte Wargaming-API.
   Die API-Tests laufen gegen eine nachgebildete API. Die Namen der
   API-Methoden und -Felder sowie die Client-Schnittstellen sind gegen
   veröffentlichte Quellen abgeglichen, der erste echte Lauf steht aber noch
